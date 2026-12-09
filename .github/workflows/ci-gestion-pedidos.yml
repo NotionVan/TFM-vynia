@@ -1,12 +1,24 @@
-name: CI
+name: CI · Gestión de pedidos
 
 on:
   push:
     branches: [main]
+    paths:
+      - "apps/gestion-pedidos/**"
+      - ".github/workflows/ci-gestion-pedidos.yml"
   pull_request:
+    paths:
+      - "apps/gestion-pedidos/**"
+      - ".github/workflows/ci-gestion-pedidos.yml"
 
 permissions:
   contents: read
+
+# Ningún job usa secretos: las pruebas corren con todo simulado.
+# No hay despliegue, ni Sentry, ni acceso a bases de datos remotas.
+defaults:
+  run:
+    working-directory: apps/gestion-pedidos
 
 jobs:
   tests:
@@ -18,6 +30,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: apps/gestion-pedidos/package-lock.json
       - run: npm ci
       - run: npx vitest run
 
@@ -30,6 +43,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: apps/gestion-pedidos/package-lock.json
       - run: npm ci
       - run: npm run build
 
@@ -42,5 +56,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: apps/gestion-pedidos/package-lock.json
       - run: npm ci
       - run: npm audit --audit-level=high

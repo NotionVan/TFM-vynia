@@ -100,6 +100,10 @@ Deno.serve(conCors(conSentry('extraer-documento', async (req) => {
   const inicioPeticion = Date.now()
   if (req.method !== 'POST') return jsonError('metodo_invalido', 'usa POST', 405)
 
+  // Demo pública: sin clave de IA, aviso claro antes de comprobar credenciales y antes de crear
+  // nada (ver _shared/demo.ts). Así la web de la demo ve el aviso y no un 401.
+  if (modoDemo()) return respuestaDemo('codigo')
+
   const apiKey = req.headers.get('x-trz-api-key')
   const authHeader = req.headers.get('Authorization')
   if (!apiKey && !authHeader?.startsWith('Bearer ')) {
@@ -135,9 +139,6 @@ Deno.serve(conCors(conSentry('extraer-documento', async (req) => {
   const mediaType = body.media_type ?? 'image/jpeg'
   const ext = EXT_POR_MEDIA[mediaType]
   if (!ext) return jsonError('media_type_invalido', `media_type no soportado: ${mediaType}`)
-
-  // Demo pública: sin clave de IA, aviso claro antes de crear nada (ver _shared/demo.ts).
-  if (modoDemo()) return respuestaDemo('codigo')
 
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,

@@ -1,11 +1,25 @@
 # Los tests SQL de la base (supabase/tests, `supabase db reset`) no se ejecutan en este repo:
 # necesitan los seeds de datos del obrador real, que no se publican. Ver README.
-name: CI
+name: CI · Trazabilidad
 
 on:
   push:
     branches: [main]
+    paths:
+      - "apps/trazabilidad/**"
+      - ".github/workflows/ci-trazabilidad.yml"
   pull_request:
+    paths:
+      - "apps/trazabilidad/**"
+      - ".github/workflows/ci-trazabilidad.yml"
+
+permissions:
+  contents: read
+
+# Ningún job usa secretos ni toca Supabase remoto. No hay despliegue ni Sentry.
+defaults:
+  run:
+    working-directory: apps/trazabilidad
 
 jobs:
   fixtures:
@@ -17,7 +31,7 @@ jobs:
         with:
           node-version: 22
       - name: Instalar deps del validador
-        working-directory: scripts
+        working-directory: apps/trazabilidad/scripts
         run: npm install --no-fund --no-audit
       - name: Validar ground truths
         run: node scripts/validar-fixtures.mjs
@@ -82,16 +96,16 @@ jobs:
         with:
           node-version: 22
       - name: Instalar deps
-        working-directory: apps/web
+        working-directory: apps/trazabilidad/apps/web
         run: npm install --no-fund --no-audit
       - name: Typecheck + build (tsc --noEmit && vite build)
-        working-directory: apps/web
+        working-directory: apps/trazabilidad/apps/web
         run: npm run build
       # Mismo hueco que el hallazgo 12 con packages/sync: apps/web tenía tests
       # de lógica pura (probar-consulta, probar-motivo-ilegible) que pasaban y
       # que el CI no ejecutaba nunca. Un test que nadie corre no vigila nada.
       - name: Tests de lógica pura de la web
-        working-directory: apps/web
+        working-directory: apps/trazabilidad/apps/web
         run: npm test
 
   typecheck:
@@ -103,14 +117,14 @@ jobs:
         with:
           node-version: 22
       - name: Instalar deps
-        working-directory: packages/sync
+        working-directory: apps/trazabilidad/packages/sync
         run: npm install --no-fund --no-audit
       - name: tsc --noEmit
-        working-directory: packages/sync
+        working-directory: apps/trazabilidad/packages/sync
         run: npm run typecheck
       # Había 6 tests en packages/sync que pasaban y CI nunca ejecutaba (hallazgo 12).
       - name: Tests del adaptador de la fuente
-        working-directory: packages/sync
+        working-directory: apps/trazabilidad/packages/sync
         run: npm test
       - name: El core no conoce la fuente (regla T43/T19)
         run: |

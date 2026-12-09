@@ -36,3 +36,13 @@ Deno.test('extraer-receta / extraer-ficha: 200 con ok:false y el mensaje legible
   assertEquals(c.ok, false)
   assertEquals(c.error, MENSAJE_DEMO)
 })
+
+Deno.test('extraer-documento: la comprobación del modo demo va antes de la de credenciales (demo sin cabeceras → aviso, no 401)', async () => {
+  const src = await Deno.readTextFile(new URL('../extraer-documento/index.ts', import.meta.url))
+  const demo = src.indexOf('if (modoDemo()) return respuestaDemo(')
+  const auth = src.indexOf("req.headers.get('Authorization')")
+  assert(demo > 0, 'falta la comprobación del modo demo')
+  assert(auth > 0, 'falta la lectura de Authorization')
+  assert(demo < auth, 'modoDemo debe comprobarse antes de leer Authorization / x-trz-api-key')
+  assert(src.indexOf("req.headers.get('x-trz-api-key')") > demo)
+})
