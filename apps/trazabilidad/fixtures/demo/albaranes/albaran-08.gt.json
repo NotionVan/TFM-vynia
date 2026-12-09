@@ -1,0 +1,52 @@
+{
+  "schema_version": "albaran.v0",
+  "tipo_documento": "albaran",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "cabecera": {
+    "proveedor": { "valor": "MOLINOS DEL GUADALETE, S.A.", "confianza": 0.9, "ilegible": false },
+    "fecha": { "valor": "2026-07-06", "confianza": 0.88, "ilegible": false },
+    "numero_documento": { "valor": "004587", "confianza": 0.86, "ilegible": false }
+  },
+  "lineas": [
+    {
+      "texto_original": "HARINA TRIGO SARRACENO SACO 25KG   2  SACO  L.260701  05 JUL 27",
+      "producto_texto": { "valor": "HARINA TRIGO SARRACENO SACO 25KG", "confianza": 0.88, "ilegible": false },
+      "cantidad": { "valor": 2, "confianza": 0.85, "ilegible": false },
+      "unidad": { "valor": null, "confianza": 0.85, "ilegible": false },
+      "numero_lote": { "valor": "L.260701", "confianza": 0.82, "ilegible": false },
+      "caducidad": { "valor": "2027-07-05", "confianza": 0.84, "ilegible": false }
+    },
+    {
+      "texto_original": "HARINA DE ARROZ BLANCO            25  KG    [mancha sobre el lote]  20 ABR 27",
+      "producto_texto": { "valor": "HARINA DE ARROZ BLANCO", "confianza": 0.87, "ilegible": false },
+      "cantidad": { "valor": 25, "confianza": 0.85, "ilegible": false },
+      "unidad": { "valor": "kg", "confianza": 0.85, "ilegible": false },
+      "numero_lote": { "valor": null, "confianza": 0, "ilegible": true },
+      "caducidad": { "valor": "2027-04-20", "confianza": 0.72, "ilegible": false }
+    },
+    {
+      "texto_original": "ALMIDON DE MAIZ                   15  KG    [mancha sobre el lote]  10 MAR 28",
+      "producto_texto": { "valor": "ALMIDON DE MAIZ", "confianza": 0.86, "ilegible": false },
+      "cantidad": { "valor": 15, "confianza": 0.84, "ilegible": false },
+      "unidad": { "valor": "kg", "confianza": 0.84, "ilegible": false },
+      "numero_lote": { "valor": null, "confianza": 0, "ilegible": true },
+      "caducidad": { "valor": "2028-03-10", "confianza": 0.7, "ilegible": false }
+    },
+    {
+      "texto_original": "PSYLLIUM EN POLVO BOTE 300G        6  UDS   L.260628  30 SEP 27",
+      "producto_texto": { "valor": "PSYLLIUM EN POLVO BOTE 300G", "confianza": 0.87, "ilegible": false },
+      "cantidad": { "valor": 6, "confianza": 0.85, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 0.85, "ilegible": false },
+      "numero_lote": { "valor": "L.260628", "confianza": 0.81, "ilegible": false },
+      "caducidad": { "valor": "2027-09-30", "confianza": 0.83, "ilegible": false }
+    }
+  ],
+  "campos_no_reconocidos": [
+    { "texto": "C.I.F. A-00456780 · CTRA. DE EJEMPLO KM 1 · 11000 CIUDAD MUESTRA (CADIZ) · TLF 600 00 00 03", "zona": "cabecera" },
+    { "texto": "CLIENTE: 00841 OBRADOR DEMO", "zona": "cabecera" },
+    { "texto": "TOTAL BULTOS: 6", "zona": "pie" },
+    { "texto": "MOLIENDA EN LINEA EXCLUSIVA SIN GLUTEN. R.G.S.E.A.A. 20.031177/CA", "zona": "pie" },
+    { "texto": "RECIBI CONFORME: ______________________", "zona": "pie" }
+  ]
+}

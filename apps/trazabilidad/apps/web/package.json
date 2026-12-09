@@ -1,0 +1,31 @@
+{
+  "name": "trazabilidad-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && tsc -p tsconfig.node.json && vite build",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test scripts/probar-consulta.mjs scripts/probar-motivo-ilegible.mjs scripts/probar-errores-apertura.mjs scripts/probar-caducidad-y-ingredientes.mjs scripts/probar-lotes-visibles.mjs scripts/probar-corregir-apertura.mjs scripts/probar-controles-periodo.mjs scripts/probar-texto-apertura.mjs scripts/probar-cloro-incidencias.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/roboto-condensed": "^5.3.0",
+    "@sentry/react": "^10.69.0",
+    "@supabase/supabase-js": "^2.49.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.6.0"
+  },
+  "devDependencies": {
+    "@sentry/vite-plugin": "^5.4.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

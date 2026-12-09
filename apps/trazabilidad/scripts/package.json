@@ -1,0 +1,13 @@
+{
+  "name": "trazabilidad-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validar-fixtures": "node validar-fixtures.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "xlsx": "^0.18.5"
+  }
+}

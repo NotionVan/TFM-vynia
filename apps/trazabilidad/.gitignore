@@ -1,0 +1,22 @@
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+*.log
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+
+# Vercel
+.vercel/
+
+# macOS / editores
+.DS_Store
+Icon?
+.idea/
+.vscode/

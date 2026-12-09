@@ -1,0 +1,56 @@
+{
+  "schema_version": "ticket-mercadona.v0",
+  "tipo_documento": "ticket_mercadona",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "cabecera": {
+    "fecha": { "valor": "2026-07-03", "confianza": 1.0, "ilegible": false },
+    "numero_documento": { "valor": "2310-014-236785", "confianza": 1.0, "ilegible": false }
+  },
+  "lineas": [
+    {
+      "texto_original": "1 HARINA DE MAIZ S/GLUTEN    1,10",
+      "producto_texto": { "valor": "HARINA DE MAIZ S/GLUTEN", "confianza": 1.0, "ilegible": false },
+      "cantidad": { "valor": 1, "confianza": 1.0, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1.0, "ilegible": false }
+    },
+    {
+      "texto_original": "2 MANTEQUILLA SIN LACTOSA    2,55     5,10",
+      "producto_texto": { "valor": "MANTEQUILLA SIN LACTOSA", "confianza": 1.0, "ilegible": false },
+      "cantidad": { "valor": 2, "confianza": 1.0, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1.0, "ilegible": false }
+    },
+    {
+      "texto_original": "1 CHOCOLATE NEGRO 70%    1,50",
+      "producto_texto": { "valor": "CHOCOLATE NEGRO 70%", "confianza": 1.0, "ilegible": false },
+      "cantidad": { "valor": 1, "confianza": 1.0, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1.0, "ilegible": false }
+    },
+    {
+      "texto_original": "1 HUEVO CAMPERO L 12    2,90",
+      "producto_texto": { "valor": "HUEVO CAMPERO L 12", "confianza": 1.0, "ilegible": false },
+      "cantidad": { "valor": 1, "confianza": 1.0, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1.0, "ilegible": false }
+    },
+    {
+      "texto_original": "1 NATA MONTAR 35% M.G.    2,05",
+      "producto_texto": { "valor": "NATA MONTAR 35% M.G.", "confianza": 1.0, "ilegible": false },
+      "cantidad": { "valor": 1, "confianza": 1.0, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1.0, "ilegible": false }
+    },
+    {
+      "texto_original": "1 QUESO CREMA UNTAR    1,30",
+      "producto_texto": { "valor": "QUESO CREMA UNTAR", "confianza": 1.0, "ilegible": false },
+      "cantidad": { "valor": 1, "confianza": 1.0, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1.0, "ilegible": false }
+    }
+  ],
+  "campos_no_reconocidos": [
+    { "texto": "MERCADONA S.A. A-46103834 AVDA. DE LA MUESTRA, 21 11000 CIUDAD DEMO TELEFONO: 900 123 456", "zona": "cabecera" },
+    { "texto": "OP: 172946", "zona": "cabecera" },
+    { "texto": "TOTAL (€) 13,95 / TARJETA BANCARIA 13,95", "zona": "pie" },
+    { "texto": "IVA 4% BASE 6,64 CUOTA 0,27 / IVA 10% BASE 6,40 CUOTA 0,64 / TOTAL 13,04 0,91", "zona": "pie" },
+    { "texto": "TARJ. BANCARIA: **** **** **** 4412 N.C: 291846702 AUT: 550137", "zona": "pie" },
+    { "texto": "SE ADMITEN DEVOLUCIONES CON TICKET", "zona": "pie" }
+  ]
+}

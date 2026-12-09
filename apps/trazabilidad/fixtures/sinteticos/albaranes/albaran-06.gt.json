@@ -1,0 +1,45 @@
+{
+  "schema_version": "albaran.v0",
+  "tipo_documento": "albaran",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "cabecera": {
+    "proveedor": { "valor": "HARINERA ANDALUZA, S.L.", "confianza": 1, "ilegible": false },
+    "fecha": { "valor": "2026-07-05", "confianza": 1, "ilegible": false },
+    "numero_documento": { "valor": "ALB-2026/01903", "confianza": 1, "ilegible": false }
+  },
+  "lineas": [
+    {
+      "texto_original": "H-205  MIX REPOSTERIA SIN GLUTEN  2  SACO 20KG  LOTE: L-2455  20/01/2027",
+      "producto_texto": { "valor": "MIX REPOSTERIA SIN GLUTEN", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 2, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": null, "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L-2455", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2027-01-20", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "H-322  HARINA DE GARBANZO BOLSA 5KG  6  UDS  LOTE: L-2440  08/2027",
+      "producto_texto": { "valor": "HARINA DE GARBANZO BOLSA 5KG", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 6, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L-2440", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2027-08-31", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "G-011  GOMA XANTANA BOTE 1KG  2  UDS  Lot 24/201  04/2028",
+      "producto_texto": { "valor": "GOMA XANTANA BOTE 1KG", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 2, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "24/201", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2028-04-30", "confianza": 1, "ilegible": false }
+    }
+  ],
+  "campos_no_reconocidos": [
+    { "texto": "Pol. Ind. Demo, Nave 1 · 41000 Villa Ejemplo (Sevilla) · CIF B-00123455 · Tel. 600 00 00 01", "zona": "cabecera" },
+    { "texto": "Cliente: OBRADOR DEMO — C/ de Prueba, 1 · 11000 Ciudad Demo", "zona": "cabecera" },
+    { "texto": "Página 1 de 1", "zona": "cabecera" },
+    { "texto": "Sello: RECIBIDO 05 JUL 2026 · DEMO", "zona": "lineas" },
+    { "texto": "Portes pagados. Mercancía viaja por cuenta y riesgo del comprador.", "zona": "pie" },
+    { "texto": "Recibí conforme — firma y sello", "zona": "pie" }
+  ]
+}

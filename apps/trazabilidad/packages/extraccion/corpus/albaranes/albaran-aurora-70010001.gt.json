@@ -1,0 +1,79 @@
+{
+  "_meta": {
+    "documento_id": "albaran-aurora-70010001",
+    "tipo_documento": "albaran",
+    "fuente": "albarán sintético (datos inventados, formato equivalente)",
+    "verificado_por": "generado",
+    "nota": "Formato multicolumna denso, 9 líneas, unidades UN/CAJ (CAJ no mapea → null). Datos sintéticos."
+  },
+  "cabecera": {
+    "proveedor": "Ingredientes Aurora",
+    "fecha": "2026-09-03",
+    "numero_documento": "70010001"
+  },
+  "lineas": [
+    {
+      "producto_texto": "CACAO POLVO ALCALINO 22/24 500G",
+      "cantidad": 2,
+      "unidad": "ud",
+      "numero_lote": "L2KB41507",
+      "caducidad": "2027-10-09"
+    },
+    {
+      "producto_texto": "AX MALTODEXTRINA 800G",
+      "cantidad": 1,
+      "unidad": "ud",
+      "numero_lote": "L5KB73021",
+      "caducidad": "2028-03-22"
+    },
+    {
+      "producto_texto": "AX SORBITOL EN POLVO 1KG",
+      "cantidad": 3,
+      "unidad": "ud",
+      "numero_lote": "L8KB12984",
+      "caducidad": "2028-05-30"
+    },
+    {
+      "producto_texto": "AX AGAR AGAR 250G",
+      "cantidad": 1,
+      "unidad": "ud",
+      "numero_lote": "L1KB66310",
+      "caducidad": "2027-12-14"
+    },
+    {
+      "producto_texto": "AX XANTANA 400G",
+      "cantidad": 2,
+      "unidad": "ud",
+      "numero_lote": "L4KB90275",
+      "caducidad": "2028-02-06"
+    },
+    {
+      "producto_texto": "AURA PULPA FRAMBUESA REFRIG 100% 1KG",
+      "cantidad": 2,
+      "unidad": null,
+      "numero_lote": "L7KB35862",
+      "caducidad": "2027-02-25"
+    },
+    {
+      "producto_texto": "AURA PULPA MARACUYA REFRIG 100% 1KG",
+      "cantidad": 1,
+      "unidad": null,
+      "numero_lote": "L3KB58149",
+      "caducidad": "2027-04-17"
+    },
+    {
+      "producto_texto": "AX MIEL DESHIDRATADA 700G",
+      "cantidad": 1,
+      "unidad": "ud",
+      "numero_lote": "L9KB27736",
+      "caducidad": "2027-09-01"
+    },
+    {
+      "producto_texto": "AX CREMOR TARTARO 300G",
+      "cantidad": 4,
+      "unidad": "ud",
+      "numero_lote": "L6KB83418",
+      "caducidad": "2028-08-11"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": "hoja-jornada.v0",
+  "tipo_documento": "hoja_jornada",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "cabecera": {
+    "fecha": { "valor": "2026-07-04", "confianza": 1, "ilegible": false }
+  },
+  "lineas": [
+    {
+      "texto_original": "Bollitos    18    2",
+      "producto_texto": { "valor": "Bollitos", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 18, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 2, "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "Hogaza t. sarraceno    5    1",
+      "producto_texto": { "valor": "Hogaza t. sarraceno", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 5, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 1, "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "Brownie    10    0",
+      "producto_texto": { "valor": "Brownie", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 10, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 0, "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "Chapatas    [tachado: 12] 14    3",
+      "producto_texto": { "valor": "Chapatas", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 14, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 3, "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "Tarta queso    3    1",
+      "producto_texto": { "valor": "Tarta queso", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 3, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 1, "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "se me olvidaba!! Magdalenas 12 4",
+      "producto_texto": { "valor": "Magdalenas", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 12, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 4, "confianza": 1, "ilegible": false }
+    }
+  ],
+  "campos_no_reconocidos": [
+    { "texto": "Marta", "zona": "cabecera" },
+    { "texto": "guardar sobrantes en congelador 2", "zona": "pie" }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": "albaran.v0",
+  "tipo_documento": "albaran",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "cabecera": {
+    "proveedor": { "valor": "HARINERA ANDALUZA, S.L.", "confianza": 1, "ilegible": false },
+    "fecha": { "valor": "2026-07-03", "confianza": 1, "ilegible": false },
+    "numero_documento": { "valor": "ALB-2026/01847", "confianza": 1, "ilegible": false }
+  },
+  "lineas": [
+    {
+      "texto_original": "H-201  HARINA PANIFICABLE SIN GLUTEN MIX PAN  2  SACO 25KG  LOTE: L-2437  15/12/2026",
+      "producto_texto": { "valor": "HARINA PANIFICABLE SIN GLUTEN MIX PAN", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 2, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": null, "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L-2437", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2026-12-15", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "A-115  ALMIDON DE MAIZ EXTRA  10  KG  LOTE: L-2381  10/03/2027",
+      "producto_texto": { "valor": "ALMIDON DE MAIZ EXTRA", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 10, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "kg", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L-2381", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2027-03-10", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "P-030  PSYLLIUM HUSK 99% BOTE 500G  4  UDS  Lot 24/188  09/2027",
+      "producto_texto": { "valor": "PSYLLIUM HUSK 99% BOTE 500G", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 4, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "24/188", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2027-09-30", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "H-310  HARINA DE ARROZ BLANCO  15  KG  LOTE: L-2402  30/11/2026",
+      "producto_texto": { "valor": "HARINA DE ARROZ BLANCO", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 15, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "kg", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L-2402", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2026-11-30", "confianza": 1, "ilegible": false }
+    }
+  ],
+  "campos_no_reconocidos": [
+    { "texto": "Pol. Ind. Demo, Nave 1 · 41000 Villa Ejemplo (Sevilla) · CIF B-00123455 · Tel. 600 00 00 01", "zona": "cabecera" },
+    { "texto": "Cliente: OBRADOR DEMO — C/ de Prueba, 1 · 11000 Ciudad Demo", "zona": "cabecera" },
+    { "texto": "Página 1 de 1", "zona": "cabecera" },
+    { "texto": "Portes pagados. Mercancía viaja por cuenta y riesgo del comprador.", "zona": "pie" },
+    { "texto": "Recibí conforme — firma y sello", "zona": "pie" }
+  ]
+}

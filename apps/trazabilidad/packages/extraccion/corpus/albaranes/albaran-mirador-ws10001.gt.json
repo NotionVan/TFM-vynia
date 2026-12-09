@@ -1,0 +1,51 @@
+{
+  "_meta": {
+    "documento_id": "albaran-mirador-ws10001",
+    "tipo_documento": "albaran",
+    "fuente": "albarán sintético (datos inventados, formato equivalente)",
+    "verificado_por": "generado",
+    "nota": "Formato tabla simple, 5 líneas. Datos sintéticos."
+  },
+  "cabecera": {
+    "proveedor": "Distribuciones Mirador, S.L.",
+    "fecha": "2026-10-14",
+    "numero_documento": "WS/OUT/10001"
+  },
+  "lineas": [
+    {
+      "producto_texto": "Molinos Harina de Arroz Integral 10kg",
+      "cantidad": 3,
+      "unidad": "ud",
+      "numero_lote": "L5KB19803",
+      "caducidad": "2027-06-12"
+    },
+    {
+      "producto_texto": "Molinos Harina de Maiz 25kg",
+      "cantidad": 1,
+      "unidad": "ud",
+      "numero_lote": "L2KB74456",
+      "caducidad": "2027-03-29"
+    },
+    {
+      "producto_texto": "Molinos Fécula de Patata 5kg",
+      "cantidad": 2,
+      "unidad": "ud",
+      "numero_lote": "L8KB30912",
+      "caducidad": "2028-01-07"
+    },
+    {
+      "producto_texto": "Aurora Mix Panes Semillas 10kg",
+      "cantidad": 1,
+      "unidad": "ud",
+      "numero_lote": "L6KB52267",
+      "caducidad": "2027-08-23"
+    },
+    {
+      "producto_texto": "Molinos Harina de Mijo 5kg",
+      "cantidad": 2,
+      "unidad": "ud",
+      "numero_lote": "L3KB88540",
+      "caducidad": "2027-05-16"
+    }
+  ]
+}

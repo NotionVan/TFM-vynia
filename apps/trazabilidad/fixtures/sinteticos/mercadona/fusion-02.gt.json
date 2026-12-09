@@ -1,0 +1,35 @@
+{
+  "schema_version": "fusion-mercadona.v0",
+  "lineas": [
+    {
+      "linea_idx": 0,
+      "estado": "casada",
+      "asignaciones": [ { "etiqueta_id": "etiqueta-02a", "score": 0.84, "origen": "auto" } ],
+      "motivo_descarte": null
+    },
+    {
+      "linea_idx": 1,
+      "estado": "casada",
+      "asignaciones": [ { "etiqueta_id": "etiqueta-02b", "score": 0.79, "origen": "auto" } ],
+      "motivo_descarte": null
+    },
+    {
+      "linea_idx": 2,
+      "estado": "sin_etiqueta",
+      "asignaciones": [],
+      "motivo_descarte": null
+    },
+    {
+      "linea_idx": 3,
+      "estado": "casada",
+      "asignaciones": [ { "etiqueta_id": "etiqueta-02c", "score": 0.61, "origen": "auto" } ],
+      "motivo_descarte": null
+    }
+  ],
+  "etiquetas_huerfanas": [],
+  "etiquetas_ambiguas": [],
+  "confirmable": false,
+  "motivos_no_confirmable": [
+    "1 línea sin etiqueta ni descarte (ALMENDRA MOLIDA) — pendiente de foto dentro de la ventana de 48 h"
+  ]
+}

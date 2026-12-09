@@ -1,0 +1,247 @@
+/* ─── VYNIA GLOBAL STYLES ─── */
+
+/* Roboto Condensed, autoalojada. Antes se pedia a fonts.googleapis.com y la
+   propia CSP la bloqueaba (style-src sin ese origen), asi que la app llevaba
+   meses viendose con la fuente del sistema mientras gastaba 3 peticiones por
+   arranque. Servirla desde `self` la recupera y quita esas peticiones.
+
+   Es la version VARIABLE (wght 100-900) del subset latin: un solo fichero de
+   46 KB que cubre los cuatro pesos que usa la app (500/600/700/800) y que, a
+   igualdad de bytes con cuatro estaticos, cuesta UNA peticion en vez de cuatro.
+   `swap` para que el texto se vea desde el primer pintado con la fuente del
+   sistema y cambie al llegar la nuestra; el <link rel=preload> de index.html
+   hace que ese cambio casi nunca llegue a verse. */
+@font-face {
+  font-family: 'Roboto Condensed';
+  src: url('/fonts/roboto-condensed-var-latin.woff2') format('woff2-variations'),
+       url('/fonts/roboto-condensed-var-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --vynia-primary: #4F6867;
+  --vynia-secondary: #1B1C39;
+  --vynia-accent: #E1F2FC;
+  --vynia-bg: #EFE9E4;
+  --vynia-muted: #A2C2D0;
+  --vynia-radius: 14px;
+  --vynia-transition: 200ms ease;
+}
+.grid-cards {
+  transition: grid-template-columns 0.3s ease;
+}
+.flow-btn:not(.flow-btn-active):hover {
+  border-color: transparent !important;
+  color: #fff !important;
+  border-radius: 12px !important;
+}
+.flow-btn:not(.flow-btn-active):hover .flow-btn-circle {
+  width: 220px !important;
+  height: 220px !important;
+  background: #4F6867 !important;
+}
+.flow-btn:active { transform: scale(0.95); }
+.dot-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,104,103,0.12) !important; }
+.dot-card:active { transform: scale(0.97); }
+@keyframes tubelightGlow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+@keyframes skeletonPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+/* Indicador fino de recarga: barra que recorre la parte alta del contenido
+   cuando ya hay datos en pantalla. Sustituye al overlay que tapaba la app
+   entera en cada cambio de fecha o recarga. */
+@keyframes barraCarga {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(400%); }
+}
+@keyframes logoSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translate(-50%, -12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes tooltipIn {
+  from { opacity: 0; transform: translate(-50%, -100%) scale(0.9); }
+  to { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+}
+@keyframes tooltipInFlip {
+  from { opacity: 0; transform: translateX(-50%) scale(0.9); }
+  to { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+@keyframes popoverIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes helpSlideUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes helpItemIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.help-bento-card:hover {
+  transform: scale(1.03) !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.03) !important;
+}
+.help-bento-card:active { transform: scale(0.98) !important; }
+.help-list-item:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.03) !important;
+}
+@keyframes bulkBarIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+@keyframes skeletonPulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.7; }
+}
+@keyframes btnShimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+.parse-btn:hover {
+  box-shadow: 0 6px 20px rgba(79,104,103,0.25) !important;
+  transform: translateY(-1px) scale(1.01);
+  border-color: rgba(79,104,103,0.55) !important;
+}
+.parse-btn:active { transform: scale(0.97); }
+.parse-btn:hover .parse-btn-arrow {
+  opacity: 0.9 !important;
+  transform: translateX(2px);
+}
+.parse-btn-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(162,194,208,0.3), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.6s ease-out;
+  pointer-events: none;
+}
+.parse-btn:hover .parse-btn-shine { transform: translateX(100%); }
+@keyframes listenRingPulse {
+  0% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.35); opacity: 0; }
+  100% { transform: scale(1); opacity: 0; }
+}
+.listen-ring-pulse { animation: listenRingPulse 1.8s ease-out infinite; }
+.listen-ring { animation: micBreath 2s ease-in-out infinite; }
+@keyframes micBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes eqBar {
+  0%, 100% { height: 6px; }
+  50% { height: 36px; }
+}
+.eq-bar { animation: eqBar 0.8s ease-in-out infinite; }
+.estado-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease-out;
+}
+.estado-btn:hover {
+  transform: translateY(-1px) scale(1.02);
+}
+.estado-btn:active {
+  transform: scale(0.96);
+}
+.estado-btn .btn-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.25) 50%, transparent 100%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+.estado-btn:hover .btn-shimmer {
+  animation: btnShimmer 0.8s ease-out forwards;
+}
+.estado-btn .btn-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.estado-btn:hover .btn-glow {
+  opacity: 1;
+}
+/* Hover shadow + lift effect on order cards */
+.order-card {
+  position: relative;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+.order-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 10px 30px -8px rgba(79,104,103,0.15), 0 4px 12px -4px rgba(79,104,103,0.1);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.order-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(79,104,103,0.35) !important;
+}
+.order-card:hover::before {
+  opacity: 1;
+}
+.order-card > div {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-card, .order-card::before { transition: none; }
+  .order-card:hover { transform: none; }
+}
+/* Tooltips are now JS-driven for both desktop and mobile */
+@media (hover: none) {
+  [title] { -webkit-touch-callout: none; }
+}
+input:focus, textarea:focus {
+  border-color: #4F6867 !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(79,104,103,0.12), 0 2px 8px rgba(79,104,103,0.08) !important;
+  outline: none;
+}
+button:active { transform: scale(0.97); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: #A2C2D0; border-radius: 2px; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+input[type="date"], input[type="time"] {
+  -webkit-appearance: none; appearance: none;
+}
+@media print {
+  @page { margin: 12mm 10mm; size: A4; }
+  body, html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #print-header { display: block !important; }
+  header { display: none !important; }
+  nav { display: none !important; }
+  #filter-pills { display: none !important; }
+  .card-actions { display: none !important; }
+  .order-card { break-inside: avoid; border-color: #ccc !important; }
+  .order-card::before { display: none !important; }
+  * { box-shadow: none !important; animation: none !important; }
+  a[href^="tel:"] { color: #1B1C39 !important; text-decoration: none !important; }
+  [data-help-overlay] { display: none !important; }
+  [data-surplus-section] input, [data-surplus-section] button:not([data-surplus-row]) { display: none !important; }
+  [data-surplus-section] [data-surplus-stepper] { display: none !important; }
+}

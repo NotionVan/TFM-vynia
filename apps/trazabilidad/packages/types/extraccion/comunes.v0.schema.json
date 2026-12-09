@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.trazabilidad.local/extraccion/comunes.v0.json",
+  "title": "Definiciones comunes de extracción (v0)",
+  "$defs": {
+    "confianza": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probabilidad estimada de que el valor sea exactamente correcto. 2 decimales."
+    },
+    "campo_texto": {
+      "type": "object",
+      "properties": {
+        "valor": { "type": ["string", "null"], "minLength": 1 },
+        "confianza": { "$ref": "#/$defs/confianza" },
+        "ilegible": { "type": "boolean" }
+      },
+      "required": ["valor", "confianza", "ilegible"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "ilegible": { "const": true } } },
+          "then": {
+            "properties": {
+              "valor": { "type": "null" },
+              "confianza": { "const": 0 }
+            }
+          }
+        }
+      ]
+    },
+    "campo_fecha": {
+      "type": "object",
+      "properties": {
+        "valor": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "confianza": { "$ref": "#/$defs/confianza" },
+        "ilegible": { "type": "boolean" }
+      },
+      "required": ["valor", "confianza", "ilegible"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "ilegible": { "const": true } } },
+          "then": {
+            "properties": {
+              "valor": { "type": "null" },
+              "confianza": { "const": 0 }
+            }
+          }
+        }
+      ]
+    },
+    "campo_numero": {
+      "type": "object",
+      "properties": {
+        "valor": { "type": ["number", "null"], "minimum": 0 },
+        "confianza": { "$ref": "#/$defs/confianza" },
+        "ilegible": { "type": "boolean" }
+      },
+      "required": ["valor", "confianza", "ilegible"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "ilegible": { "const": true } } },
+          "then": {
+            "properties": {
+              "valor": { "type": "null" },
+              "confianza": { "const": 0 }
+            }
+          }
+        }
+      ]
+    },
+    "campo_entero": {
+      "type": "object",
+      "properties": {
+        "valor": { "type": ["integer", "null"], "minimum": 0 },
+        "confianza": { "$ref": "#/$defs/confianza" },
+        "ilegible": { "type": "boolean" }
+      },
+      "required": ["valor", "confianza", "ilegible"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "ilegible": { "const": true } } },
+          "then": {
+            "properties": {
+              "valor": { "type": "null" },
+              "confianza": { "const": 0 }
+            }
+          }
+        }
+      ]
+    },
+    "campo_unidad": {
+      "type": "object",
+      "properties": {
+        "valor": { "enum": ["kg", "g", "l", "ml", "ud", null] },
+        "confianza": { "$ref": "#/$defs/confianza" },
+        "ilegible": { "type": "boolean" }
+      },
+      "required": ["valor", "confianza", "ilegible"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "ilegible": { "const": true } } },
+          "then": {
+            "properties": {
+              "valor": { "type": "null" },
+              "confianza": { "const": 0 }
+            }
+          }
+        }
+      ]
+    },
+    "motivo_ilegible": {
+      "enum": ["borrosa", "recortada", "iluminacion", "tipo_incorrecto", "otro", null]
+    },
+    "campo_no_reconocido": {
+      "type": "object",
+      "properties": {
+        "texto": { "type": "string", "minLength": 1 },
+        "zona": { "enum": ["cabecera", "lineas", "pie", "desconocida"] }
+      },
+      "required": ["texto", "zona"],
+      "additionalProperties": false
+    },
+    "campos_no_reconocidos": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/campo_no_reconocido" }
+    }
+  }
+}

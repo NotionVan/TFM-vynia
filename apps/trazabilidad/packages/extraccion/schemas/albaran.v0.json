@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.trazabilidad.local/extraccion/albaran.v0.json",
+  "title": "Extracción de albarán de proveedor (una página, v0)",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "albaran.v0"
+    },
+    "tipo_documento": {
+      "const": "albaran"
+    },
+    "ilegible": {
+      "type": "boolean"
+    },
+    "motivo_ilegible": {
+      "$ref": "comunes.v0.json#/$defs/motivo_ilegible"
+    },
+    "cabecera": {
+      "type": "object",
+      "properties": {
+        "proveedor": {
+          "$ref": "comunes.v0.json#/$defs/campo_texto"
+        },
+        "fecha": {
+          "$ref": "comunes.v0.json#/$defs/campo_fecha"
+        },
+        "numero_documento": {
+          "$ref": "comunes.v0.json#/$defs/campo_texto"
+        }
+      },
+      "required": [
+        "proveedor",
+        "fecha",
+        "numero_documento"
+      ],
+      "additionalProperties": false
+    },
+    "lineas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "texto_original": {
+            "type": "string",
+            "minLength": 1
+          },
+          "producto_texto": {
+            "$ref": "comunes.v0.json#/$defs/campo_texto"
+          },
+          "cantidad": {
+            "$ref": "comunes.v0.json#/$defs/campo_numero"
+          },
+          "unidad": {
+            "$ref": "comunes.v0.json#/$defs/campo_unidad"
+          },
+          "numero_lote": {
+            "$ref": "comunes.v0.json#/$defs/campo_texto"
+          },
+          "caducidad": {
+            "$ref": "comunes.v0.json#/$defs/campo_fecha"
+          }
+        },
+        "required": [
+          "texto_original",
+          "producto_texto",
+          "cantidad",
+          "unidad",
+          "numero_lote",
+          "caducidad"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "campos_no_reconocidos": {
+      "$ref": "comunes.v0.json#/$defs/campos_no_reconocidos"
+    }
+  },
+  "required": [
+    "schema_version",
+    "tipo_documento",
+    "ilegible",
+    "motivo_ilegible",
+    "cabecera",
+    "lineas",
+    "campos_no_reconocidos"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ilegible": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "motivo_ilegible": {
+            "type": "string"
+          },
+          "lineas": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ilegible": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "motivo_ilegible": {
+            "const": null
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": "etiqueta-mercadona.v0",
+  "tipo_documento": "etiqueta_mercadona",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "producto_texto": { "valor": "Queso crema para untar Natural · Hacendado", "confianza": 1.0, "ilegible": false },
+  "numero_lote": { "valor": "26166B", "confianza": 1.0, "ilegible": false },
+  "caducidad": { "valor": "2026-09-18", "confianza": 1.0, "ilegible": false },
+  "cantidad": { "valor": 300, "confianza": 1.0, "ilegible": false },
+  "unidad": { "valor": "g", "confianza": 1.0, "ilegible": false },
+  "campos_no_reconocidos": [
+    { "texto": "Elaborado con leche pasteurizada. Una vez abierto, consumir en 5 días. Conservar entre 2 °C y 6 °C.", "zona": "pie" }
+  ]
+}

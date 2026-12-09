@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Hoja fin de jornada (manuscrita) — 04/07/2026</title>
+<style>
+  @page { size: A4; margin: 0; }
+  body {
+    margin: 0; padding: 0;
+    background: #d8d4cc;
+    display: flex; justify-content: center;
+    font-family: "Bradley Hand", "Segoe Script", "Comic Sans MS", cursive;
+  }
+  .hoja {
+    width: 210mm; min-height: 297mm;
+    background:
+      repeating-linear-gradient(#fbf8f0, #fbf8f0 8.8mm, #cfd8e8 8.8mm, #cfd8e8 9mm);
+    box-shadow: 0 2px 10px rgba(0,0,0,.3);
+    padding: 14mm 14mm;
+    box-sizing: border-box;
+    color: #23324f;
+    position: relative;
+  }
+  h1 {
+    font-size: 17pt; margin: 0 0 2mm 0; font-weight: 700;
+    text-decoration: underline; transform: rotate(-.6deg);
+  }
+  .fecha { font-size: 13pt; margin-bottom: 6mm; }
+  table {
+    width: 88%; border-collapse: collapse; font-size: 13.5pt;
+    transform: rotate(.4deg);
+  }
+  th, td { border: 1.5px solid #5a6a86; padding: 2.6mm 3mm; }
+  th { font-size: 11pt; background: rgba(90,106,134,.12); }
+  td.num { text-align: center; width: 26mm; }
+  .tachon {
+    text-decoration: line-through;
+    text-decoration-thickness: 3px;
+    color: #46578a; margin-right: 2mm; opacity: .85;
+  }
+  .garabato { position: relative; }
+  .extra {
+    margin-top: 7mm; margin-left: 6mm; font-size: 14pt;
+    transform: rotate(-1.8deg);
+    color: #1e2f55;
+  }
+  .extra .flecha { font-size: 16pt; }
+  .pie { margin-top: 12mm; font-size: 12pt; transform: rotate(.8deg); }
+  .mancha {
+    position: absolute; width: 22mm; height: 16mm; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(120,90,40,.14), rgba(120,90,40,0) 70%);
+    top: 60mm; left: 120mm; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="hoja">
+  <div class="mancha"></div>
+  <h1>Fin de jornada</h1>
+  <div class="fecha">4 / 7 / 2026 &nbsp;&nbsp;— Marta</div>
+
+  <table>
+    <thead>
+      <tr><th>Producto</th><th>Pedidos</th><th>Sobrante</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Bollitos</td><td class="num">18</td><td class="num">2</td></tr>
+      <tr><td>Hogaza t. sarraceno</td><td class="num">5</td><td class="num">1</td></tr>
+      <tr><td>Brownie</td><td class="num">10</td><td class="num">0</td></tr>
+      <tr><td>Chapatas</td><td class="num"><span class="tachon">12</span>14</td><td class="num">3</td></tr>
+      <tr><td>Tarta queso</td><td class="num">3</td><td class="num">1</td></tr>
+    </tbody>
+  </table>
+
+  <div class="extra">
+    <span class="flecha">&#8627;</span> se me olvidaba!! &nbsp;Magdalenas &nbsp;&nbsp;12 &nbsp;&nbsp;4
+  </div>
+
+  <div class="pie">guardar sobrantes en congelador 2</div>
+</div>
+</body>
+</html>

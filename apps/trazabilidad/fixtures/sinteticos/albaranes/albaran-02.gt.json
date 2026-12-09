@@ -1,0 +1,43 @@
+{
+  "schema_version": "albaran.v0",
+  "tipo_documento": "albaran",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "cabecera": {
+    "proveedor": { "valor": "DISTRIBUCIONES SIN GLUTEN DEL SUR, S.L.", "confianza": 1, "ilegible": false },
+    "fecha": { "valor": "2026-06-26", "confianza": 1, "ilegible": false },
+    "numero_documento": { "valor": "DSG-7741", "confianza": 1, "ilegible": false }
+  },
+  "lineas": [
+    {
+      "texto_original": "COBERTURA CHOCOLATE NEGRO 70% GOTAS 5KG  6 UD  LT-26-0512  01/2028",
+      "producto_texto": { "valor": "COBERTURA CHOCOLATE NEGRO 70% GOTAS 5KG", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 6, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "LT-26-0512", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2028-01-31", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "AZUCAR GLAS ANTIAPELMAZANTE  12,5 KG  Lot 26/144  05/2027",
+      "producto_texto": { "valor": "AZUCAR GLAS ANTIAPELMAZANTE", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 12.5, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "kg", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "26/144", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2027-05-31", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "LEVADURA SECA PANADERIA S/GLUTEN 500G  2 CAJAS (10 UDS/CAJA)  LT-26-0498  14/02/2027",
+      "producto_texto": { "valor": "LEVADURA SECA PANADERIA S/GLUTEN 500G", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 2, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": null, "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "LT-26-0498", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2027-02-14", "confianza": 1, "ilegible": false }
+    }
+  ],
+  "campos_no_reconocidos": [
+    { "texto": "Avda. de Ejemplo 1 · 29000 Ciudad Muestra · CIF B-00234567 · proveedor@example.com", "zona": "cabecera" },
+    { "texto": "Cliente: Obrador Demo", "zona": "cabecera" },
+    { "texto": "Forma de pago: transferencia bancaria a 15 días · Este albarán no es una factura.", "zona": "pie" },
+    { "texto": "Producto certificado sin gluten (<20 ppm). Inscrita en el R.G.S.E.A.A. nº 20.048721/MA.", "zona": "pie" }
+  ]
+}

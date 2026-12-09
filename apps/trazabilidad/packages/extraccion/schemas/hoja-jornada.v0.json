@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.trazabilidad.local/extraccion/hoja-jornada.v0.json",
+  "title": "Extracción de hoja de fin de jornada (v0)",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "hoja-jornada.v0"
+    },
+    "tipo_documento": {
+      "const": "hoja_jornada"
+    },
+    "ilegible": {
+      "type": "boolean"
+    },
+    "motivo_ilegible": {
+      "$ref": "comunes.v0.json#/$defs/motivo_ilegible"
+    },
+    "cabecera": {
+      "type": "object",
+      "properties": {
+        "fecha": {
+          "$ref": "comunes.v0.json#/$defs/campo_fecha",
+          "description": "Fecha escrita en la hoja; null si no aparece (el bot propone la fecha del día en el resumen)"
+        }
+      },
+      "required": [
+        "fecha"
+      ],
+      "additionalProperties": false
+    },
+    "lineas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "texto_original": {
+            "type": "string",
+            "minLength": 1
+          },
+          "producto_texto": {
+            "$ref": "comunes.v0.json#/$defs/campo_texto"
+          },
+          "pedidos": {
+            "$ref": "comunes.v0.json#/$defs/campo_entero"
+          },
+          "sobrante": {
+            "$ref": "comunes.v0.json#/$defs/campo_entero"
+          }
+        },
+        "required": [
+          "texto_original",
+          "producto_texto",
+          "pedidos",
+          "sobrante"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "campos_no_reconocidos": {
+      "$ref": "comunes.v0.json#/$defs/campos_no_reconocidos"
+    }
+  },
+  "required": [
+    "schema_version",
+    "tipo_documento",
+    "ilegible",
+    "motivo_ilegible",
+    "cabecera",
+    "lineas",
+    "campos_no_reconocidos"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ilegible": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "motivo_ilegible": {
+            "type": "string"
+          },
+          "lineas": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ilegible": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "motivo_ilegible": {
+            "const": null
+          }
+        }
+      }
+    }
+  ]
+}

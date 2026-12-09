@@ -1,0 +1,120 @@
+# Los tests SQL de la base (supabase/tests, `supabase db reset`) no se ejecutan en este repo:
+# necesitan los seeds de datos del obrador real, que no se publican. Ver README.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  fixtures:
+    name: Fixtures, ficheros generados y vercel.json
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Instalar deps del validador
+        working-directory: scripts
+        run: npm install --no-fund --no-audit
+      - name: Validar ground truths
+        run: node scripts/validar-fixtures.mjs
+      # fixtures/demo se GENERA desde fixtures/sinteticos quitando todo rastro de Vynia
+      # (nombre, dirección, firma de Elena). Sin esta comprobación, un albarán nuevo
+      # en sinteticos llegaría a la demo con el nombre de Vynia en el papel.
+      - name: Los fixtures de demo están al día y sin rastro de Vynia
+        run: |
+          node scripts/generar-fixtures-demo.mjs --comprobar
+          node scripts/validar-fixtures.mjs fixtures/demo
+      # packages/ es la fuente; lo que hay en supabase/functions/ es una copia
+      # generada y commiteada. Sin esta comprobación, la suite prueba el original
+      # y producción corre la copia vieja (auditoría 7-sep, hallazgo 12).
+      - name: Los ficheros generados están al día con su fuente en packages/
+        run: |
+          node scripts/generar-extraccion-shared.mjs
+          node scripts/generar-sync-adapter.mjs
+          if ! git diff --quiet -- supabase/functions/_shared/extraccion.gen.ts supabase/functions/sync-pedidos/adapter/; then
+            git --no-pager diff --stat -- supabase/functions/_shared/extraccion.gen.ts supabase/functions/sync-pedidos/adapter/
+            echo "::error::Los ficheros generados en supabase/functions/ no coinciden con packages/. Ejecuta scripts/generar-extraccion-shared.mjs y scripts/generar-sync-adapter.mjs y commitea el resultado."
+            exit 1
+          fi
+      # El 9-ago una clave de más en vercel.json pasó los 4 jobs sin que nadie lo viera.
+      - name: vercel.json valida contra el esquema oficial de Vercel
+        run: node scripts/validar-vercel-json.mjs
+
+  edge-functions:
+    name: Edge Functions (deno check + tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.x
+      # `avisar-correccion` entra aquí con la 038, porque si no su verde no
+      # dice nada de ella: este paso comprueba una LISTA FIJA, no el directorio.
+      # ⚠ Siguen SIN comprobar `alta-rapida`, `informe-dia` y `sync-pedidos`.
+      # No se añaden en el mismo PR a propósito: un error de tipos preexistente
+      # en una función que nadie ha tocado pondría este PR en rojo por algo que
+      # no es suyo. Queda apuntado.
+      - name: Tipos de las funciones de extracción y de avisos
+        run: deno check supabase/functions/extraer-documento/index.ts supabase/functions/extraer-receta/index.ts supabase/functions/extraer-ficha/index.ts supabase/functions/avisar-correccion/index.ts supabase/functions/avisar-correccion/logica.ts
+      - name: Tests de _shared (uso de tokens)
+        run: deno test supabase/functions/_shared/uso.test.ts supabase/functions/_shared/cors.test.ts
+      # `deno check` solo dice que los tipos cuadran. Esto prueba las DECISIONES
+      # del barrido de avisos (qué para el canal, qué cuenta como enviado), que
+      # es lo que la revisión de Rosi echó en falta sobre este PR.
+      # `--allow-read` acotado a su propio directorio: uno de los tests es un
+      # CONTRATO que lee `logica.ts` para comprobar que la comparación del secreto
+      # del cron no se hace con `===` (la propiedad «tiempo constante» no se puede
+      # probar midiendo el reloj sin que el test sea flaky). Sin el permiso, Deno 2
+      # falla el fichero entero.
+      - name: Tests del barrido de avisos de corrección
+        run: deno test --allow-read=supabase/functions/avisar-correccion supabase/functions/avisar-correccion/logica.test.ts
+
+  web:
+    name: Build apps/web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Instalar deps
+        working-directory: apps/web
+        run: npm install --no-fund --no-audit
+      - name: Typecheck + build (tsc --noEmit && vite build)
+        working-directory: apps/web
+        run: npm run build
+      # Mismo hueco que el hallazgo 12 con packages/sync: apps/web tenía tests
+      # de lógica pura (probar-consulta, probar-motivo-ilegible) que pasaban y
+      # que el CI no ejecutaba nunca. Un test que nadie corre no vigila nada.
+      - name: Tests de lógica pura de la web
+        working-directory: apps/web
+        run: npm test
+
+  typecheck:
+    name: Typecheck packages/sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Instalar deps
+        working-directory: packages/sync
+        run: npm install --no-fund --no-audit
+      - name: tsc --noEmit
+        working-directory: packages/sync
+        run: npm run typecheck
+      # Había 6 tests en packages/sync que pasaban y CI nunca ejecutaba (hallazgo 12).
+      - name: Tests del adaptador de la fuente
+        working-directory: packages/sync
+        run: npm test
+      - name: El core no conoce la fuente (regla T43/T19)
+        run: |
+          if grep -ri "notion" packages/sync/src/core/; then
+            echo "::error::El core de sync menciona la fuente concreta; debe ser agnóstico (docs/sync-produccion.md §2.1)"
+            exit 1
+          fi

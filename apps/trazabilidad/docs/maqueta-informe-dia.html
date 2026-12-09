@@ -1,0 +1,824 @@
+<!doctype html>
+<!--
+  Maqueta T09 (E0) — Informe de trazabilidad por día · Producto: Trazabilidad · Tenant fundador: Vynia
+  Versión revisada tras las objeciones adversariales:
+  · Regla de convivencia intradía (T03 §4.2/§4.4, decisión 5): en días con cambio de lote, NINGUNA tanda lleva
+    lote "por defecto" — o hay asignación manual de cobertura total (T68) anotada al pie de la tarjeta, o el
+    informe marca FALTA (requiere_override) con sus candidatos. El día 1 (fijado) es coherente: las 5
+    producciones afectadas por los 3 relevos llevan asignación manual; el día 2 ilustra el hueco requiere_override.
+  · Huecos en dos familias CERRADAS (contrato de T04 §8.1 / T31): motivos del motor (catálogo cerrado T03 §5)
+    + huecos de captura del día (temperatura pendiente, recepción en borrador, línea de cierre pendiente).
+  · Línea de hoja de jornada no computable ("T. queso", sobrante ilegible): no crea producción (T04 exige
+    cantidad > 0); vive como línea pendiente del cierre confirmado y el informe la MUESTRA con FALTA para que
+    ningún producto horneado desaparezca en silencio (principio 3 de T03). Caso ilustrado en el día 2.
+  · Sección "Aperturas de lote": las transiciones de lote son fechas de día (T03 §4.2); la hora y el autor
+    mostrados proceden del rastro de auditoría de cada apunte — fuente declarada de esta sección en T31 — e
+    indican el momento del REGISTRO, no del acto físico. Así se rotula en el propio informe.
+  · Columna "Asignación de lote" eliminada: el caso normal no se anota; las excepciones (asignación manual,
+    elaboración de otro día, huecos) van como nota al pie en lenguaje llano. Sin notación "≤ fecha".
+  · Temperatura pendiente: se documenta su ciclo de vida (registro posterior por el canal canónico; en un
+    informe ya fijado quedaría como anotación, no sustituye el snapshot).
+  · Sync de pedidos: contraste informativo y no bloqueante (T07); el run mostrado es el disparado por el
+    cierre del día — no existe run vespertino programado.
+  Dos días de ejemplo: martes 15/09/2026 (completo, FIJADO) y miércoles 16/09/2026 (con 6 huecos, BORRADOR).
+  Datos ficticios. Autocontenido: sin librerías externas. Imprimible en A4.
+  Fuentes: docs/spec-trazabilidad-vynia.md (plan F1 y adendas no incluidos en esta copia) · 2026-07-06
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta T09 — Informe de trazabilidad por día (Vynia)</title>
+<style>
+  /* ============ Base ============ */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+  h1, h2, h3 { font-weight: 700; color: #111; }
+  h2 {
+    font-size: 16px;
+    margin: 28px 0 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #1a1a1a;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  h3 { font-size: 14px; margin: 0; }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: .95em;
+    letter-spacing: .02em;
+  }
+  .muted { color: #666; }
+  .small { font-size: 12px; }
+
+  /* ============ Insignias (único color permitido) ============ */
+  .falta {
+    display: inline-block;
+    background: #b3261e;
+    color: #fff;
+    border: 2px solid #7a150f;
+    font-weight: 800;
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+    vertical-align: middle;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .estado {
+    display: inline-block;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 3px;
+    vertical-align: middle;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .estado.fijado { background: #1a1a1a; color: #fff; border: 2px solid #1a1a1a; }
+  .estado.borrador { background: #fff; color: #1a1a1a; border: 2px dashed #1a1a1a; }
+
+  /* ============ Cabecera de día ============ */
+  .cabecera {
+    border: 2px solid #1a1a1a;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+  .cabecera .fila-superior {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .cabecera .obrador { font-size: 20px; font-weight: 800; letter-spacing: .02em; }
+  .cabecera .subtitulo { font-size: 12px; color: #444; margin-top: 2px; }
+  .cabecera .fecha { font-size: 16px; font-weight: 700; margin-top: 10px; text-transform: capitalize; }
+  .cabecera .meta { font-size: 12px; color: #444; margin-top: 8px; border-top: 1px solid #ddd; padding-top: 8px; }
+  .cabecera .bloque-estado { text-align: right; min-width: 240px; }
+  .cabecera .bloque-estado .detalle-estado { font-size: 12px; color: #444; margin-top: 6px; }
+
+  /* ============ Resumen de huecos ============ */
+  .resumen-ok {
+    border: 1.5px solid #999;
+    padding: 8px 14px;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .resumen-huecos {
+    border: 2.5px solid #b3261e;
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .resumen-huecos .titulo-huecos { font-weight: 800; font-size: 13px; margin-bottom: 6px; }
+  .resumen-huecos .familia {
+    font-weight: 700;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #444;
+    margin: 8px 0 2px;
+  }
+  .resumen-huecos ol { margin: 0; padding-left: 22px; font-size: 13px; }
+  .resumen-huecos li { margin: 2px 0; }
+  .resumen-huecos .nota-familias { font-size: 11.5px; color: #555; margin-top: 8px; border-top: 1px solid #e3b0ac; padding-top: 6px; }
+
+  /* ============ Tarjetas de producción / recepción ============ */
+  .prod, .recepcion {
+    border: 1px solid #999;
+    margin: 12px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .prod > header, .recepcion > header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    background: #f0f0f0;
+    border-bottom: 1px solid #999;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .prod .lote-interno {
+    font-weight: 700;
+    border: 1.5px solid #1a1a1a;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: #fff;
+  }
+  .prod .cantidad { font-size: 13px; }
+  .meta-recepcion {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding: 7px 12px;
+    font-size: 13px;
+    border-bottom: 1px solid #ccc;
+  }
+  .nota-pie-tarjeta {
+    padding: 6px 12px;
+    font-size: 12px;
+    color: #444;
+    border-top: 1px solid #ccc;
+    font-style: italic;
+  }
+
+  /* ============ Tablas ============ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid #ccc;
+    padding: 5px 9px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f0f0f0;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .prod table, .recepcion table { border-style: hidden; } /* el borde exterior lo pone la tarjeta */
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  .fila-intermedia td {
+    background: #fafafa;
+    font-weight: 600;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .nivel2 td:first-child { padding-left: 28px; }
+  .prefijo-arbol { color: #888; margin-right: 4px; }
+  table.simple { border: 1px solid #999; }
+
+  /* ============ Pie de día ============ */
+  .pie-dia {
+    margin-top: 26px;
+    border-top: 2px solid #1a1a1a;
+    padding-top: 10px;
+    font-size: 12px;
+    color: #333;
+  }
+  .pie-dia .leyenda { margin-bottom: 8px; }
+  .pie-dia .inmutabilidad {
+    border: 1px solid #999;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-style: italic;
+  }
+  .pie-dia .linea-final {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    color: #666;
+    margin-top: 8px;
+  }
+
+  /* ============ Aviso de maqueta (solo pantalla) ============ */
+  .aviso-maqueta {
+    border: 1.5px dashed #666;
+    background: #fafafa;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: #333;
+    margin-bottom: 22px;
+  }
+
+  /* ============ Separación entre días ============ */
+  .dia + .dia { margin-top: 48px; border-top: 6px double #1a1a1a; padding-top: 32px; }
+
+  /* ============ Impresión A4 ============ */
+  @page {
+    size: A4;
+    margin: 15mm 12mm 18mm 12mm;
+    @bottom-right { content: "Página " counter(page); font-size: 10px; color: #444; }
+    @bottom-left { content: "Vynia — Informe de trazabilidad por día"; font-size: 10px; color: #444; }
+  }
+  @media print {
+    body { max-width: none; padding: 0; font-size: 12px; }
+    .no-print { display: none !important; }
+    .dia + .dia { border-top: none; margin-top: 0; padding-top: 0; break-before: page; page-break-before: always; }
+    h2 { margin-top: 18px; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="aviso-maqueta no-print">
+  <strong>Maqueta estática — T09 (E0, plan F1).</strong> Datos ficticios de ejemplo. Dos días:
+  <strong>15/09/2026</strong> (informe completo y fijado, con asignaciones manuales por los cambios de lote
+  intradía) y <strong>16/09/2026</strong> (informe con 6&nbsp;datos ausentes marcados con la insignia
+  <span class="falta">Falta</span>, agrupados en dos familias cerradas: motivos del motor de trazabilidad y
+  huecos de captura del día). Para validar la versión impresa: Imprimir → A4 → guardar como PDF. Cada día
+  empieza en página nueva.
+</div>
+
+<!-- ============================================================ -->
+<!-- DÍA 1 — MARTES 15/09/2026 — COMPLETO, FIJADO                 -->
+<!-- ============================================================ -->
+<section class="dia" id="dia-2026-09-15">
+
+  <!-- 1. Cabecera -->
+  <header class="cabecera">
+    <div class="fila-superior">
+      <div>
+        <div class="obrador">Vynia</div>
+        <div class="subtitulo">Obrador y pastelería 100&nbsp;% sin gluten · Ciudad Demo</div>
+        <div class="fecha">Martes, 15 de septiembre de 2026</div>
+        <div class="small muted">Informe de trazabilidad por día — registro APPCC</div>
+      </div>
+      <div class="bloque-estado">
+        <span class="estado fijado">Fijado</span>
+        <div class="detalle-estado">
+          Fijado el <strong>15/09/2026 · 21:47</strong> por <strong>Elena</strong> (vía bot)<br>
+          Huella del snapshot: <span class="mono">sha256 3f8a1c…d94e</span>
+        </div>
+      </div>
+    </div>
+    <div class="meta">
+      Foto de la hoja de fin de jornada recibida: <strong>15/09/2026 · 20:31</strong> (Elena, vía bot) ·
+      Último sync de pedidos (Notion): 15/09/2026 · 20:35, disparado por el cierre del día ·
+      Contraste producción/pedidos (informativo, no bloqueante): <strong>sin discrepancias</strong>
+    </div>
+  </header>
+
+  <div class="resumen-ok">
+    ✔ <strong>Informe completo — 0 datos ausentes.</strong>
+    5 producciones · 2 recepciones · 4 movimientos de lote registrados ·
+    5 asignaciones manuales de lote por los 3 cambios de lote del día.
+  </div>
+
+  <!-- 2. Producciones del día -->
+  <h2>1 · Producciones del día</h2>
+  <p class="small muted">
+    Fuente: foto de la hoja de fin de jornada (por producto: unidades según pedidos + sobrante = producción del día).
+    Cada producción recibe un lote interno unívoco <span class="mono">{SLUG-PRODUCTO}-{AAAAMMDD}</span>
+    (nunca se repite producto el mismo día). La cadena de trazabilidad se expande en 2&nbsp;niveles:
+    ingredientes directos y elaboraciones intermedias con sus propios lotes.
+    Las filas sin nota llevan el único lote en uso ese día. Cuando un ingrediente cambia de lote durante la
+    jornada, ninguna tanda lleva un lote «por defecto»: la persona del obrador indica el lote de cada tanda
+    (asignación manual, anotada al pie de la tarjeta) y, si falta esa indicación, el informe marca el dato
+    como ausente — nunca se asume un lote en silencio.
+  </p>
+
+  <!-- Bollitos -->
+  <article class="prod">
+    <header>
+      <h3>Bollitos</h3>
+      <span class="lote-interno mono">BOLLITOS-20260915</span>
+      <span class="cantidad"><strong>30 uds</strong> — 24 según pedidos + 6 sobrante</span>
+    </header>
+    <table>
+      <thead>
+        <tr><th style="width:34%">Componente</th><th style="width:24%">Proveedor</th><th style="width:22%">Lote proveedor</th><th style="width:20%">Caducidad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Harina panificable sin gluten</td><td>Harinera X</td><td class="mono">H-2201-A</td><td>10/02/2027</td></tr>
+        <tr><td>Levadura seca</td><td>Mercadona</td><td class="mono">L-88231</td><td>30/06/2027</td></tr>
+        <tr><td>Aceite de oliva virgen extra</td><td>Mercadona</td><td class="mono">AOVE-118-26</td><td>30/11/2027</td></tr>
+        <tr><td>Sal fina</td><td>Mercadona</td><td class="mono">26114</td><td>12/2029</td></tr>
+      </tbody>
+    </table>
+    <div class="nota-pie-tarjeta">La harina de esta tanda es del lote <span class="mono">H-2201-A</span> —el que se
+    terminó esa mañana—, indicado por Elena vía bot al cambiar el lote de harina (asignación manual; el cambio
+    consta en «Aperturas de lote»). El resto de producciones del día llevan el lote nuevo, también por indicación suya.</div>
+  </article>
+
+  <!-- Hogaza rústica -->
+  <article class="prod">
+    <header>
+      <h3>Hogaza rústica</h3>
+      <span class="lote-interno mono">HOGAZA-RUSTICA-20260915</span>
+      <span class="cantidad"><strong>12 uds</strong> — 10 según pedidos + 2 sobrante</span>
+    </header>
+    <table>
+      <thead>
+        <tr><th style="width:34%">Componente</th><th style="width:24%">Proveedor</th><th style="width:22%">Lote proveedor</th><th style="width:20%">Caducidad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Harina panificable sin gluten</td><td>Harinera X</td><td class="mono">H-2437-B</td><td>15/03/2027</td></tr>
+        <tr><td>Harina de arroz</td><td>Harinera X</td><td class="mono">AR-7601</td><td>15/05/2027</td></tr>
+        <tr><td>Levadura seca</td><td>Mercadona</td><td class="mono">L-88231</td><td>30/06/2027</td></tr>
+        <tr><td>Sal fina</td><td>Mercadona</td><td class="mono">26114</td><td>12/2029</td></tr>
+      </tbody>
+    </table>
+    <div class="nota-pie-tarjeta">Harina panificable: lote <span class="mono">H-2437-B</span> por asignación manual
+    —el lote de harina cambió ese día y Elena indicó qué lote llevó cada tanda.</div>
+  </article>
+
+  <!-- Chapata (con elaboración intermedia) -->
+  <article class="prod">
+    <header>
+      <h3>Chapata</h3>
+      <span class="lote-interno mono">CHAPATA-20260915</span>
+      <span class="cantidad"><strong>18 uds</strong> — 15 según pedidos + 3 sobrante</span>
+    </header>
+    <table>
+      <thead>
+        <tr><th style="width:34%">Componente</th><th style="width:24%">Proveedor</th><th style="width:22%">Lote</th><th style="width:20%">Caducidad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Harina panificable sin gluten</td><td>Harinera X</td><td class="mono">H-2437-B</td><td>15/03/2027</td></tr>
+        <tr><td>Levadura seca</td><td>Mercadona</td><td class="mono">L-88231</td><td>30/06/2027</td></tr>
+        <tr><td>Aceite de oliva virgen extra</td><td>Mercadona</td><td class="mono">AOVE-118-26</td><td>30/11/2027</td></tr>
+        <tr><td>Sal fina</td><td>Mercadona</td><td class="mono">26114</td><td>12/2029</td></tr>
+        <tr class="fila-intermedia">
+          <td>Crema pastelera — <em>elaboración intermedia del lunes 14/09/2026</em></td>
+          <td>Elaboración propia</td>
+          <td class="mono">CREMA-PASTELERA-20260914</td>
+          <td>—</td>
+        </tr>
+        <tr class="nivel2"><td><span class="prefijo-arbol">└─</span>Leche entera</td><td>Distribuciones Lácteas Sur</td><td class="mono">LE-260901-A</td><td>02/10/2026</td></tr>
+        <tr class="nivel2"><td><span class="prefijo-arbol">└─</span>Huevos frescos</td><td>Avícola del Estrecho</td><td class="mono">AV-26-0885</td><td>28/09/2026</td></tr>
+        <tr class="nivel2"><td><span class="prefijo-arbol">└─</span>Azúcar blanco</td><td>Mercadona</td><td class="mono">AZ-5511</td><td>06/2028</td></tr>
+        <tr class="nivel2"><td><span class="prefijo-arbol">└─</span>Almidón de maíz (maicena)</td><td>Harinera X</td><td class="mono">AM-0987</td><td>03/11/2027</td></tr>
+      </tbody>
+    </table>
+    <div class="nota-pie-tarjeta">Harina panificable: lote <span class="mono">H-2437-B</span> por asignación manual
+    (cambio de lote ese día, indicado por Elena). Crema pastelera: la crema más reciente elaborada hasta ese día,
+    la del lunes 14/09; sus ingredientes llevan los lotes que estaban en uso ese lunes.
+    Cadena completa: chapata del martes → crema del lunes → lotes de proveedor del lunes (expansión fija de 2&nbsp;niveles).</div>
+  </article>
+
+  <!-- Brownie -->
+  <article class="prod">
+    <header>
+      <h3>Brownie</h3>
+      <span class="lote-interno mono">BROWNIE-20260915</span>
+      <span class="cantidad"><strong>16 uds</strong> — 12 según pedidos + 4 sobrante</span>
+    </header>
+    <table>
+      <thead>
+        <tr><th style="width:34%">Componente</th><th style="width:24%">Proveedor</th><th style="width:22%">Lote proveedor</th><th style="width:20%">Caducidad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Chocolate negro 70&nbsp;%</td><td>Mercadona</td><td class="mono">CH-70-4471</td><td>01/02/2027</td></tr>
+        <tr><td>Mantequilla</td><td>Distribuciones Lácteas Sur</td><td class="mono">MTQ-260828</td><td>20/10/2026</td></tr>
+        <tr><td>Huevos frescos</td><td>Avícola del Estrecho</td><td class="mono">AV-26-0885</td><td>28/09/2026</td></tr>
+        <tr><td>Azúcar blanco</td><td>Mercadona</td><td class="mono">AZ-5511</td><td>06/2028</td></tr>
+        <tr><td>Harina de arroz</td><td>Harinera X</td><td class="mono">AR-7601</td><td>15/05/2027</td></tr>
+      </tbody>
+    </table>
+    <div class="nota-pie-tarjeta">Chocolate: lote <span class="mono">CH-70-4471</span> por asignación manual —el lote
+    de chocolate cambió ese día a media mañana y Elena indicó, vía bot, que esta tanda llevó el lote nuevo.</div>
+  </article>
+
+  <!-- Tarta de queso -->
+  <article class="prod">
+    <header>
+      <h3>Tarta de queso</h3>
+      <span class="lote-interno mono">TARTA-QUESO-20260915</span>
+      <span class="cantidad"><strong>4 uds</strong> — 3 según pedidos + 1 sobrante</span>
+    </header>
+    <table>
+      <thead>
+        <tr><th style="width:34%">Componente</th><th style="width:24%">Proveedor</th><th style="width:22%">Lote proveedor</th><th style="width:20%">Caducidad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Queso crema</td><td>Distribuciones Lácteas Sur</td><td class="mono">QC-58812</td><td>05/10/2026</td></tr>
+        <tr><td>Nata 35&nbsp;% MG</td><td>Distribuciones Lácteas Sur</td><td class="mono">NT-32944</td><td>22/09/2026</td></tr>
+        <tr><td>Huevos frescos</td><td>Avícola del Estrecho</td><td class="mono">AV-26-0885</td><td>28/09/2026</td></tr>
+        <tr><td>Azúcar blanco</td><td>Mercadona</td><td class="mono">AZ-5511</td><td>06/2028</td></tr>
+        <tr><td>Almidón de maíz (maicena)</td><td>Harinera X</td><td class="mono">AM-0987</td><td>03/11/2027</td></tr>
+      </tbody>
+    </table>
+    <div class="nota-pie-tarjeta">Queso crema: lote <span class="mono">QC-58812</span> por asignación manual —abierto
+    ese mediodía desde la recepción del día; al cambiar el lote, Elena indicó vía bot que la tarta llevó el lote nuevo.</div>
+  </article>
+
+  <!-- 3. Recepciones del día -->
+  <h2>2 · Recepciones del día</h2>
+
+  <article class="recepcion">
+    <header>
+      <h3>Harinera X</h3>
+      <span>Albarán nº <span class="mono">A-26/1187</span> · foto recibida 09:41</span>
+      <span><strong>✔ Confirmada</strong> — Elena, 09:44 (vía bot)</span>
+    </header>
+    <div class="meta-recepcion">
+      <span>Temperatura de refrigerados: <strong>no aplica</strong> (sin líneas refrigeradas)</span>
+      <span>Etiquetado sin gluten: <strong>✔ OK</strong></span>
+    </div>
+    <table>
+      <thead>
+        <tr><th style="width:38%">Producto</th><th style="width:22%">Formato / cantidad</th><th style="width:20%">Lote</th><th style="width:20%">Caducidad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Harina panificable sin gluten</td><td>Saco 25 kg × 2</td><td class="mono">H-2521-A</td><td>20/04/2027</td></tr>
+        <tr><td>Harina de arroz</td><td>Saco 10 kg × 1</td><td class="mono">AR-7719</td><td>20/06/2027</td></tr>
+        <tr><td>Almidón de maíz</td><td>Saco 10 kg × 1</td><td class="mono">AM-1190</td><td>08/01/2028</td></tr>
+      </tbody>
+    </table>
+    <div class="nota-pie-tarjeta">Los lotes recibidos quedan en estado «cerrado» hasta su apertura.</div>
+  </article>
+
+  <article class="recepcion">
+    <header>
+      <h3>Distribuciones Lácteas Sur</h3>
+      <span>Albarán nº <span class="mono">45.612</span> · foto recibida 12:05</span>
+      <span><strong>✔ Confirmada</strong> — Elena, 12:07 (vía bot)</span>
+    </header>
+    <div class="meta-recepcion">
+      <span>Temperatura de refrigerados: <strong>✔ ≤ 4 °C</strong> (registrada por Elena al confirmar)</span>
+      <span>Etiquetado sin gluten: <strong>✔ OK</strong></span>
+    </div>
+    <table>
+      <thead>
+        <tr><th style="width:38%">Producto</th><th style="width:22%">Formato / cantidad</th><th style="width:20%">Lote</th><th style="width:20%">Caducidad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Queso crema <span class="muted small">(refrigerado)</span></td><td>Tarrina 2 kg × 4</td><td class="mono">QC-58812</td><td>05/10/2026</td></tr>
+        <tr><td>Nata 35&nbsp;% MG <span class="muted small">(refrigerado)</span></td><td>Brik 1 L × 6</td><td class="mono">NT-33107</td><td>29/09/2026</td></tr>
+        <tr><td>Mantequilla <span class="muted small">(refrigerado)</span></td><td>Bloque 1 kg × 3</td><td class="mono">MTQ-260910</td><td>15/11/2026</td></tr>
+      </tbody>
+    </table>
+  </article>
+
+  <!-- 4. Aperturas de lote -->
+  <h2>3 · Aperturas de lote del día</h2>
+  <p class="small muted">
+    Regla del obrador: un solo lote abierto por ingrediente — abrir un lote agota el anterior en el mismo acto,
+    y el emparejamiento abierto↔agotado queda anotado en el propio apunte.
+    Las transiciones de lote se registran como fechas de día; la hora y el autor de esta tabla proceden del
+    rastro de auditoría de cada apunte —fuente declarada de esta sección— e indican <em>cuándo se registró</em>
+    el acto, no cuándo ocurrió físicamente.
+  </p>
+  <table class="simple">
+    <thead>
+      <tr><th style="width:30%">Ingrediente</th><th style="width:18%">Lote abierto</th><th style="width:18%">Lote agotado</th><th style="width:12%">Apunte registrado</th><th style="width:22%">Registrado por</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Harina panificable sin gluten</td><td class="mono">H-2437-B</td><td class="mono">H-2201-A</td><td>08:12</td><td>Elena (vía bot)</td></tr>
+      <tr><td>Chocolate negro 70&nbsp;%</td><td class="mono">CH-70-4471</td><td class="mono">CH-70-4102</td><td>09:30</td><td>Elena (vía bot)</td></tr>
+      <tr><td>Queso crema</td><td class="mono">QC-58812</td><td class="mono">QC-57990</td><td>12:10</td><td>Elena (vía bot, desde la recepción del día)</td></tr>
+      <tr><td>Mantequilla</td><td>— <span class="muted small">(agotado sin apertura posterior)</span></td><td class="mono">MTQ-260828</td><td>21:05</td><td>Elena (vía bot)</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 5. Pie -->
+  <footer class="pie-dia">
+    <div class="leyenda">
+      <strong>Leyenda:</strong> la insignia <span class="falta">Falta</span> señala un dato obligatorio ausente
+      en el momento de generar el informe, con su motivo al lado. Un hueco nunca se oculta ni se rellena:
+      siempre aparece marcado. Los huecos pertenecen a dos familias cerradas: los motivos del motor de
+      trazabilidad y los huecos de captura del día (recepciones y cierre) — no existen otros tipos.
+      Este día no contiene ninguno.
+    </div>
+    <div class="inmutabilidad">
+      Informe <strong>fijado el 15/09/2026 a las 21:47 por Elena</strong> — las correcciones posteriores
+      aparecen como anotaciones, no sustituyen datos. Si los datos vigentes en el sistema llegaran a diferir
+      de este snapshot, el informe mostraría un aviso de divergencia con la fecha del fijado.
+    </div>
+    <div class="linea-final">
+      <span>Vynia · Informe de trazabilidad por día · martes 15/09/2026</span>
+      <span>Impresión A4 · numeración «Página N» en el pie de cada página</span>
+    </div>
+  </footer>
+
+</section>
+
+<!-- ============================================================ -->
+<!-- DÍA 2 — MIÉRCOLES 16/09/2026 — CON HUECOS, BORRADOR          -->
+<!-- ============================================================ -->
+<section class="dia" id="dia-2026-09-16">
+
+  <!-- 1. Cabecera -->
+  <header class="cabecera">
+    <div class="fila-superior">
+      <div>
+        <div class="obrador">Vynia</div>
+        <div class="subtitulo">Obrador y pastelería 100&nbsp;% sin gluten · Ciudad Demo</div>
+        <div class="fecha">Miércoles, 16 de septiembre de 2026</div>
+        <div class="small muted">Informe de trazabilidad por día — registro APPCC</div>
+      </div>
+      <div class="bloque-estado">
+        <span class="estado borrador">Borrador</span>
+        <div class="detalle-estado">
+          Generado el 17/09/2026 · 07:04 — <strong>pendiente de fijar</strong><br>
+          Sin snapshot inmutable todavía
+        </div>
+      </div>
+    </div>
+    <div class="meta">
+      Foto de la hoja de fin de jornada recibida: <strong>16/09/2026 · 20:12</strong> (Elena, vía bot) ·
+      Último sync de pedidos (Notion): 16/09/2026 · 20:15, disparado por el cierre del día ·
+      Contraste producción/pedidos (informativo, no bloqueante): <strong>1 discrepancia</strong> (ver Chapata)
+    </div>
+  </header>
+
+  <div class="resumen-huecos">
+    <div class="titulo-huecos"><span class="falta">Falta</span>&nbsp; Este informe contiene <u>6 datos ausentes</u>:</div>
+    <div class="familia">Del motor de trazabilidad (catálogo cerrado de motivos)</div>
+    <ol>
+      <li>Producción «Brownie» — <strong>mantequilla sin lote abierto</strong> en la fecha.</li>
+      <li>Producción «Brownie» — <strong>harina de arroz con dos lotes en el día</strong> (cambio de lote esa mañana)
+          y sin indicación de cuál llevó la tanda. Candidatos: <span class="mono">AR-7601</span> y <span class="mono">AR-7719</span>.</li>
+      <li>Producción «Bizcocho de limón» — <strong>receta sin validar</strong>: cadena de trazabilidad no calculable.</li>
+    </ol>
+    <div class="familia">De la captura del día (cierre y recepciones)</div>
+    <ol start="4">
+      <li>Hoja de cierre, línea «T. queso» — <strong>producción sin registrar</strong>: sobrante ilegible, cantidad no computable.</li>
+      <li>Recepción Mercadona (11:32) — <strong>temperatura de refrigerados sin registrar</strong> (marcada «pendiente»).</li>
+      <li>Recepción Avícola del Estrecho — <strong>borrador sin confirmar</strong>: lotes no dados de alta; check de etiquetado sin responder.</li>
+    </ol>
+    <div class="nota-familias">Ambas familias son listas cerradas — el informe no puede contener tipos de hueco
+    distintos de estos, y ningún hueco queda fuera de este recuadro.</div>
+  </div>
+
+  <!-- 2. Producciones del día -->
+  <h2>1 · Producciones del día</h2>
+  <p class="small muted">
+    Fuente: foto de la hoja de fin de jornada (unidades según pedidos + sobrante = producción del día).
+    Lote interno unívoco <span class="mono">{SLUG-PRODUCTO}-{AAAAMMDD}</span> por producto y día.
+    Las filas sin nota llevan el único lote en uso ese día; si un ingrediente cambió de lote durante la jornada
+    y no consta la indicación manual, el dato aparece marcado como ausente — nunca se asume un lote en silencio.
+  </p>
+
+  <!-- Bollitos -->
+  <article class="prod">
+    <header>
+      <h3>Bollitos</h3>
+      <span class="lote-interno mono">BOLLITOS-20260916</span>
+      <span class="cantidad"><strong>26 uds</strong> — 22 según pedidos + 4 sobrante</span>
+    </header>
+    <table>
+      <thead>
+        <tr><th style="width:34%">Componente</th><th style="width:24%">Proveedor</th><th style="width:22%">Lote proveedor</th><th style="width:20%">Caducidad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Harina panificable sin gluten</td><td>Harinera X</td><td class="mono">H-2437-B</td><td>15/03/2027</td></tr>
+        <tr><td>Levadura seca</td><td>Mercadona</td><td class="mono">L-88231</td><td>30/06/2027</td></tr>
+        <tr><td>Aceite de oliva virgen extra</td><td>Mercadona</td><td class="mono">AOVE-118-26</td><td>30/11/2027</td></tr>
+        <tr><td>Sal fina</td><td>Mercadona</td><td class="mono">26114</td><td>12/2029</td></tr>
+      </tbody>
+    </table>
+  </article>
+
+  <!-- Chapata -->
+  <article class="prod">
+    <header>
+      <h3>Chapata</h3>
+      <span class="lote-interno mono">CHAPATA-20260916</span>
+      <span class="cantidad"><strong>16 uds</strong> — 14 según pedidos + 2 sobrante</span>
+    </header>
+    <table>
+      <thead>
+        <tr><th style="width:34%">Componente</th><th style="width:24%">Proveedor</th><th style="width:22%">Lote</th><th style="width:20%">Caducidad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Harina panificable sin gluten</td><td>Harinera X</td><td class="mono">H-2437-B</td><td>15/03/2027</td></tr>
+        <tr><td>Levadura seca</td><td>Mercadona</td><td class="mono">L-88231</td><td>30/06/2027</td></tr>
+        <tr><td>Aceite de oliva virgen extra</td><td>Mercadona</td><td class="mono">AOVE-118-26</td><td>30/11/2027</td></tr>
+        <tr><td>Sal fina</td><td>Mercadona</td><td class="mono">26114</td><td>12/2029</td></tr>
+        <tr class="fila-intermedia">
+          <td>Crema pastelera — <em>elaboración intermedia del lunes 14/09/2026</em></td>
+          <td>Elaboración propia</td>
+          <td class="mono">CREMA-PASTELERA-20260914</td>
+          <td>—</td>
+        </tr>
+        <tr class="nivel2"><td><span class="prefijo-arbol">└─</span>Leche entera</td><td>Distribuciones Lácteas Sur</td><td class="mono">LE-260901-A</td><td>02/10/2026</td></tr>
+        <tr class="nivel2"><td><span class="prefijo-arbol">└─</span>Huevos frescos</td><td>Avícola del Estrecho</td><td class="mono">AV-26-0885</td><td>28/09/2026</td></tr>
+        <tr class="nivel2"><td><span class="prefijo-arbol">└─</span>Azúcar blanco</td><td>Mercadona</td><td class="mono">AZ-5511</td><td>06/2028</td></tr>
+        <tr class="nivel2"><td><span class="prefijo-arbol">└─</span>Almidón de maíz (maicena)</td><td>Harinera X</td><td class="mono">AM-0987</td><td>03/11/2027</td></tr>
+      </tbody>
+    </table>
+    <div class="nota-pie-tarjeta">Crema pastelera: la crema más reciente elaborada hasta ese día, la del lunes 14/09;
+    sus ingredientes llevan los lotes en uso ese lunes. Contraste con pedidos de Notion: pedidos = 15, hoja de
+    cierre = 14 — discrepancia informativa, no bloqueante, anotada al confirmar el cierre del día.</div>
+  </article>
+
+  <!-- Brownie (HUECOS: mantequilla sin lote abierto + harina de arroz con dos lotes en el día) -->
+  <article class="prod">
+    <header>
+      <h3>Brownie</h3>
+      <span class="lote-interno mono">BROWNIE-20260916</span>
+      <span class="cantidad"><strong>12 uds</strong> — 10 según pedidos + 2 sobrante</span>
+    </header>
+    <table>
+      <thead>
+        <tr><th style="width:34%">Componente</th><th style="width:24%">Proveedor</th><th style="width:22%">Lote proveedor</th><th style="width:20%">Caducidad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Chocolate negro 70&nbsp;%</td><td>Mercadona</td><td class="mono">CH-70-4471</td><td>01/02/2027</td></tr>
+        <tr><td>Mantequilla</td><td>—</td><td><span class="falta">Falta</span></td><td>—</td></tr>
+        <tr><td>Huevos frescos</td><td>Avícola del Estrecho</td><td class="mono">AV-26-0885</td><td>28/09/2026</td></tr>
+        <tr><td>Azúcar blanco</td><td>Mercadona</td><td class="mono">AZ-5511</td><td>06/2028</td></tr>
+        <tr><td>Harina de arroz</td><td>Harinera X</td><td><span class="falta">Falta</span></td><td>—</td></tr>
+      </tbody>
+    </table>
+    <div class="nota-pie-tarjeta">
+      <strong>Mantequilla — sin lote abierto en la fecha:</strong> <span class="mono">MTQ-260828</span> se marcó
+      agotado el 15/09 (apunte registrado a las 21:05) y no consta apertura posterior; hay un lote recibido
+      <span class="mono">MTQ-260910</span> sin abrir.
+      <strong>Harina de arroz — dos lotes en el día:</strong> el lote cambió esa mañana
+      (<span class="mono">AR-7719</span> abierto agotando <span class="mono">AR-7601</span>, ver «Aperturas de lote»)
+      y falta la indicación de qué lote llevó esta tanda; hasta que Elena lo indique, ninguno se asume.
+      Candidatos: <span class="mono">AR-7601</span> y <span class="mono">AR-7719</span>.
+    </div>
+  </article>
+
+  <!-- Bizcocho de limón (HUECO: receta sin validar) -->
+  <article class="prod">
+    <header>
+      <h3>Bizcocho de limón</h3>
+      <span class="lote-interno mono">BIZCOCHO-LIMON-20260916</span>
+      <span class="cantidad"><strong>8 uds</strong> — 6 según pedidos + 2 sobrante</span>
+    </header>
+    <table>
+      <thead>
+        <tr><th style="width:34%">Componente</th><th style="width:24%">Proveedor</th><th style="width:22%">Lote proveedor</th><th style="width:20%">Caducidad</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="4">
+            <span class="falta">Falta</span>&nbsp; <strong>Receta sin validar — la cadena de trazabilidad no puede calcularse.</strong>
+            La receta «Bizcocho de limón» está extraída de su PDF pero pendiente de validación humana;
+            el motor no expande ingredientes de recetas sin validar. Al validarla, la cadena de este día se recalculará.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </article>
+
+  <!-- Tarta de queso (HUECO: línea de la hoja pendiente — producción sin registrar) -->
+  <article class="prod">
+    <header>
+      <h3>Tarta de queso</h3>
+      <span><span class="falta">Falta</span>&nbsp; <strong>Línea de la hoja pendiente — producción sin registrar</strong></span>
+      <span class="cantidad">Sobrante ilegible: cantidad no computable</span>
+    </header>
+    <table>
+      <tbody>
+        <tr>
+          <td>
+            La hoja de fin de jornada incluye la línea «T. queso», pero el sobrante no se pudo leer, así que la
+            cantidad del día no es computable. La línea quedó <strong>pendiente</strong> al confirmar el cierre:
+            no se crea la producción ni su lote interno hasta resolverla, y este informe la muestra aquí para que
+            ningún producto realmente horneado desaparezca en silencio. Cuando Elena aporte la cantidad
+            (se le reclama en el recordatorio diario), se creará la producción con su lote interno
+            <span class="mono">TARTA-QUESO-20260916</span> y la cadena se calculará.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </article>
+
+  <!-- 3. Recepciones del día -->
+  <h2>2 · Recepciones del día</h2>
+
+  <article class="recepcion">
+    <header>
+      <h3>Mercadona</h3>
+      <span>Ticket 16/09 + 3 etiquetas de producto (compra multi-foto) · 11:32</span>
+      <span><strong>✔ Confirmada</strong> — Elena, 11:36 (vía bot)</span>
+    </header>
+    <div class="meta-recepcion">
+      <span>Temperatura de refrigerados: <span class="falta">Falta</span>&nbsp; <strong>sin registrar</strong> — marcada «pendiente» al confirmar (hay líneas refrigeradas)</span>
+      <span>Etiquetado sin gluten: <strong>✔ OK</strong></span>
+    </div>
+    <table>
+      <thead>
+        <tr><th style="width:38%">Producto</th><th style="width:22%">Formato / cantidad</th><th style="width:20%">Lote (de etiqueta)</th><th style="width:20%">Caducidad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Leche entera <span class="muted small">(refrigerado)</span></td><td>Brik 1 L × 6</td><td class="mono">LE-16C-09</td><td>12/10/2026</td></tr>
+        <tr><td>Levadura seca</td><td>Sobres 125 g × 4</td><td class="mono">L-90112</td><td>30/07/2027</td></tr>
+        <tr><td>Chocolate negro 70&nbsp;%</td><td>Tableta 1 kg × 2</td><td class="mono">CH-70-4522</td><td>01/03/2027</td></tr>
+      </tbody>
+    </table>
+    <div class="nota-pie-tarjeta">El ticket de Mercadona no lleva lote: los lotes proceden de las fotos de las
+    etiquetas de cada producto. La temperatura pendiente se registra después por el canal canónico de correcciones:
+    al registrarla, el hueco desaparece de los borradores; en un informe ya fijado aparecería como anotación
+    posterior, sin sustituir el snapshot.</div>
+  </article>
+
+  <article class="recepcion">
+    <header>
+      <h3>Avícola del Estrecho</h3>
+      <span>Albarán nº <span class="mono">AV-2026/0911</span> · foto recibida 13:02</span>
+      <span><span class="falta">Falta</span>&nbsp; <strong>Borrador sin confirmar</strong></span>
+    </header>
+    <div class="meta-recepcion">
+      <span>Temperatura de refrigerados: — <span class="muted">(pendiente de la confirmación)</span></span>
+      <span>Etiquetado sin gluten: <strong>sin responder</strong> <span class="muted">(pendiente de la confirmación)</span></span>
+    </div>
+    <table>
+      <thead>
+        <tr><th style="width:38%">Producto (extracción provisional)</th><th style="width:22%">Formato / cantidad</th><th style="width:20%">Lote</th><th style="width:20%">Caducidad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Huevos frescos M</td><td>Bandeja 30 uds × 6</td><td class="mono">AV-26-0911</td><td>09/10/2026</td></tr>
+      </tbody>
+    </table>
+    <div class="nota-pie-tarjeta">Extracción IA completada a las 13:05 y a la espera de confirmación. Los lotes <u>no</u> se dan de alta hasta que la recepción se confirma; las líneas mostradas son provisionales.</div>
+  </article>
+
+  <!-- 4. Aperturas de lote -->
+  <h2>3 · Aperturas de lote del día</h2>
+  <p class="small muted">
+    Regla del obrador: un solo lote abierto por ingrediente — abrir un lote agota el anterior en el mismo acto,
+    y el emparejamiento abierto↔agotado queda anotado en el propio apunte.
+    Las transiciones de lote se registran como fechas de día; la hora y el autor de esta tabla proceden del
+    rastro de auditoría de cada apunte —fuente declarada de esta sección— e indican <em>cuándo se registró</em>
+    el acto, no cuándo ocurrió físicamente.
+  </p>
+  <table class="simple">
+    <thead>
+      <tr><th style="width:30%">Ingrediente</th><th style="width:18%">Lote abierto</th><th style="width:18%">Lote agotado</th><th style="width:12%">Apunte registrado</th><th style="width:22%">Registrado por</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Harina de arroz</td><td class="mono">AR-7719</td><td class="mono">AR-7601</td><td>08:05</td><td>Elena (vía bot)</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 5. Pie -->
+  <footer class="pie-dia">
+    <div class="leyenda">
+      <strong>Leyenda:</strong> la insignia <span class="falta">Falta</span> señala un dato obligatorio ausente
+      en el momento de generar el informe, con su motivo al lado. Un hueco nunca se oculta ni se rellena:
+      siempre aparece marcado. Los huecos pertenecen a dos familias cerradas —motivos del motor de trazabilidad
+      y huecos de captura del día (recepciones y cierre)— y los 6 de este día están listados en el recuadro
+      de cabecera.
+    </div>
+    <div class="inmutabilidad">
+      Informe en <strong>BORRADOR — aún no fijado</strong>. Al fijarlo quedará registrado como snapshot
+      inmutable (contenido + huella) con fecha, hora y autor del fijado; a partir de ese momento las
+      correcciones posteriores aparecen como anotaciones, no sustituyen datos.
+    </div>
+    <div class="linea-final">
+      <span>Vynia · Informe de trazabilidad por día · miércoles 16/09/2026</span>
+      <span>Impresión A4 · numeración «Página N» en el pie de cada página</span>
+    </div>
+  </footer>
+
+</section>
+
+</body>
+</html>

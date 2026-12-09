@@ -1,0 +1,44 @@
+{
+  "schema_version": "albaran.v0",
+  "tipo_documento": "albaran",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "cabecera": {
+    "proveedor": { "valor": "LÁCTEOS DE LA JANDA, S.COOP.AND.", "confianza": 1, "ilegible": false },
+    "fecha": { "valor": "2026-06-30", "confianza": 1, "ilegible": false },
+    "numero_documento": { "valor": "26-0894", "confianza": 1, "ilegible": false }
+  },
+  "lineas": [
+    {
+      "texto_original": "MANTEQUILLA SIN LACTOSA BLOQUE 1KG  4 UD  L 26178 04:12  28/09/2026",
+      "producto_texto": { "valor": "MANTEQUILLA SIN LACTOSA BLOQUE 1KG", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 4, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L 26178 04:12", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2026-09-28", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "NATA PARA MONTAR 35% MG BRIK 1L  12 UD  26180B  15/08/2026",
+      "producto_texto": { "valor": "NATA PARA MONTAR 35% MG BRIK 1L", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 12, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "26180B", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2026-08-15", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "QUESO CREMA CUBO 2KG  2 UD  L 26175 11:37  05/09/2026",
+      "producto_texto": { "valor": "QUESO CREMA CUBO 2KG", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 2, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L 26175 11:37", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2026-09-05", "confianza": 1, "ilegible": false }
+    }
+  ],
+  "campos_no_reconocidos": [
+    { "texto": "Ctra. de Ejemplo, km 1 · 11000 Villa Muestra (Cádiz) · CIF F-00345678", "zona": "cabecera" },
+    { "texto": "Cliente: Obrador Demo", "zona": "cabecera" },
+    { "texto": "Producto refrigerado — Transporte refrigerado — Tª vehículo a la entrega: 3,6 ºC", "zona": "pie" },
+    { "texto": "Conservar entre 0 y 6 ºC. Verificar temperatura en recepción.", "zona": "pie" },
+    { "texto": "Leche de vacas de pasto de La Janda. R.G.S.E.A.A. 15.007412/CA · Devoluciones: 24 h desde la entrega.", "zona": "pie" }
+  ]
+}

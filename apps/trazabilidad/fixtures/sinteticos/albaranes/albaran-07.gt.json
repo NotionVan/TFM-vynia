@@ -1,0 +1,44 @@
+{
+  "schema_version": "albaran.v0",
+  "tipo_documento": "albaran",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "cabecera": {
+    "proveedor": { "valor": "LÁCTEOS DE LA JANDA, S.COOP.AND.", "confianza": 1, "ilegible": false },
+    "fecha": { "valor": "2026-07-04", "confianza": 1, "ilegible": false },
+    "numero_documento": { "valor": "26-0921", "confianza": 1, "ilegible": false }
+  },
+  "lineas": [
+    {
+      "texto_original": "MANTEQUILLA 82% MG PLACA 2,5KG  4 UD  L 26182 06:05  02/10/2026",
+      "producto_texto": { "valor": "MANTEQUILLA 82% MG PLACA 2,5KG", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 4, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L 26182 06:05", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2026-10-02", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "NATA UHT 35% MG 1L  2 CAJAS (12x1L)  26184A  30/11/2026",
+      "producto_texto": { "valor": "NATA UHT 35% MG 1L", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 2, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": null, "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "26184A", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2026-11-30", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "QUESO MASCARPONE TARRINA 500G  6 UD  L 26181 09:14  12/08/2026",
+      "producto_texto": { "valor": "QUESO MASCARPONE TARRINA 500G", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 6, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L 26181 09:14", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2026-08-12", "confianza": 1, "ilegible": false }
+    }
+  ],
+  "campos_no_reconocidos": [
+    { "texto": "Ctra. de Ejemplo, km 1 · 11000 Villa Muestra (Cádiz) · CIF F-00345678", "zona": "cabecera" },
+    { "texto": "Cliente: Obrador Demo", "zona": "cabecera" },
+    { "texto": "Producto refrigerado — Transporte refrigerado — Tª vehículo a la entrega: 2,9 ºC", "zona": "pie" },
+    { "texto": "Conservar entre 0 y 6 ºC. Verificar temperatura en recepción.", "zona": "pie" },
+    { "texto": "Leche de vacas de pasto de La Janda. R.G.S.E.A.A. 15.007412/CA · Devoluciones: 24 h desde la entrega.", "zona": "pie" }
+  ]
+}

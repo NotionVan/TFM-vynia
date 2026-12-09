@@ -1,0 +1,94 @@
+-- ============================================================
+-- 039 — `fn_motivo_util` y `fn_rol_jwt` dejan de ser endpoints de PostgREST.
+--
+-- Origen: revisión de Rosi sobre el PR #111 (17-oct-2026), apartado «pendiente
+-- de la 034/035». No arregla nada del 036/037/038: cierra un cabo de la 034,
+-- y va en migración NUEVA porque la 036 y la 037 ya están aplicadas en
+-- producción y no se tocan.
+--
+-- ---------- QUÉ PASABA, Y MEDIDO, NO SUPUESTO ----------
+-- La 034 creó las dos funciones con este comentario literal:
+--   «Sin `grant … to authenticated`: solo se llama desde dentro de una SECURITY
+--    DEFINER […]. El grant solo publicaría un endpoint `/rpc/fn_motivo_util` de
+--    más en PostgREST.»
+-- …y a continuación hacía `revoke execute … from public, anon`. **Faltaba
+-- `authenticated`**, así que la intención declarada no se cumplía: Supabase
+-- tiene `alter default privileges in schema public grant all on functions to
+-- anon, authenticated`, de modo que toda función nueva NACE con EXECUTE para
+-- las dos y revocar `public` no lo quita (es un grant directo al rol, no por
+-- PUBLIC). Comprobado contra una base con las 45 migraciones aplicadas:
+--   fn_motivo_util → authenticated=true  anon=false
+--   fn_rol_jwt     → authenticated=true  anon=false
+-- El `revoke … from anon` sí había funcionado; el de `authenticated` no estaba.
+--
+-- ---------- POR QUÉ SE PUEDE REVOCAR SIN ROMPER NADA ----------
+--   · Cero llamadas de cliente: `grep -rn 'fn_motivo_util\|fn_rol_jwt'` en
+--     `apps/web/src`, `supabase/functions`, `packages` y `scripts` → una sola
+--     coincidencia, y es un COMENTARIO en `ListaLotes.tsx` que menciona el
+--     nombre al explicar el umbral de 3 caracteres. Nadie las invoca.
+--   · Todos los llamantes son `security definer`: dentro se ejecutan como el
+--     owner (`postgres`), que conserva su EXECUTE. Revocar al rol del cliente no
+--     les afecta.
+--     ⚠ Esta frase ha caducado DOS veces en el mismo PR, y las dos quedan
+--     escritas porque la lección es la misma: una lista de llamantes es un
+--     estado, no una propiedad.
+--       · 1.ª: la cabecera decía «los tres llamantes» metiendo
+--         `corregir_cabecera_recepcion` y `corregir_fechas_lote`. Era FALSO
+--         entonces (`calidad-seguridad`), y se midió contra la base:
+--         `prosrc like '%fn_motivo_util%' or '%fn_rol_jwt%'` →
+--         `corregir_linea_recepcion`, y nadie más.
+--       · 2.ª: al corregirla a «el ÚNICO llamante es `corregir_linea_recepcion`»
+--         se midió BIEN… y la propia 038 de este PR la invalidó al cerrar su
+--         agujero de canal (segunda revisión de Rosi): ahora
+--         `corregir_cabecera_recepcion` y `corregir_fechas_lote` TAMBIÉN llaman a
+--         `fn_rol_jwt`. Tres llamantes de `fn_rol_jwt`, uno de `fn_motivo_util`
+--         (las otras dos validan el motivo con su propio
+--         `coalesce(trim(p_motivo),'')`).
+--     El revoke sigue siendo correcto en los tres casos, por lo mismo: son
+--     `security definer`. Y ojo al ORDEN: esta migración va DESPUÉS de la 038,
+--     que es la que añade esos dos llamantes.
+--     ✅ RESUELTO, y conviene dejar escrito cómo acabó: esta cabecera apuntó que
+--     **el veto de canal de la 034 solo protegía a `corregir_linea_recepcion`**,
+--     y que no se arreglaba aquí «porque este PR ya trae tres migraciones». La
+--     segunda revisión de Rosi no aceptó ese aplazamiento —con razón: era un
+--     agujero conocido, escrito y abierto—, así que **el veto está ya en la 038**,
+--     en las dos RPC, con sus tests. Lo que queda apuntado es el aplazamiento en
+--     sí: el sitio para arreglar un agujero que acabas de medir es el PR en que lo
+--     mides, y «ya traemos muchas migraciones» no es una razón de seguridad.
+--   · `fn_rol_jwt` sigue leyendo el claim de la PETICIÓN (`request.jwt.claim.role`),
+--     que es una variable de sesión y no depende del rol efectivo. O sea que la
+--     comprobación «el navegador no puede declarar canal 'sistema'» sigue
+--     funcionando igual de bien dentro de la `security definer`.
+--
+-- ---------- QUÉ GANA ----------
+-- Poco y concreto, y conviene no venderlo como más de lo que es: son dos
+-- funciones de solo lectura que no filtran datos de nadie (una dice si un texto
+-- tiene 3 caracteres y una letra; la otra te dice tu propio rol). Lo que se
+-- quita es superficie: dos endpoints `/rpc/` que existían sin un solo llamante,
+-- que es el control 5 de [[seguridad-supabase]] y el criterio que el repo ya
+-- aplica en todas las demás (`fn_audit`, `fn_encolar_aviso_correccion`,
+-- `fn_lock_lotes`, las tres `srv_*` del 038 …).
+--
+-- ⚠ HALLAZGO MÁS GRANDE QUE ESTA MIGRACIÓN NO ARREGLA, dicho para que sea
+-- decisión y no olvido: medido en la misma base, **43 de las 48 funciones
+-- `fn_*` del esquema `public` tienen EXECUTE para `authenticated`** por esta
+-- misma razón. O sea que la 034 no se olvidó más que el resto del repo: el
+-- repo entero nace así. Revocarlas de golpe NO entra aquí — cada una pide
+-- comprobar sus llamantes (algunas son funciones de trigger, que se ejecutan
+-- con los privilegios del dueño de la tabla y por tanto no se rompen, pero hay
+-- que verificarlo una a una y no de memoria). Es un barrido propio, con su
+-- propio test y su propia revisión.
+--
+-- Puramente ADITIVA en el sentido que importa: no cambia ninguna firma, ningún
+-- cuerpo, ningún dato. Dos `revoke`. No necesita ventana de parada.
+-- ============================================================
+
+revoke execute on function public.fn_motivo_util(text) from authenticated;
+revoke execute on function public.fn_rol_jwt()        from authenticated;
+
+-- Y se vuelve a decir en el comentario, que es donde alguien lo leerá la
+-- próxima vez que dude de si hace falta.
+comment on function public.fn_motivo_util(text) is
+  'T29: un motivo de corrección tiene que decir algo. «.» o «1234» no son motivos. Umbral: 3 caracteres (el mismo del botón de la UI) y al menos una letra. 039: EXECUTE revocado también a authenticated — solo se llama desde dentro de una SECURITY DEFINER.';
+comment on function public.fn_rol_jwt() is
+  'Rol del JWT de la petición (authenticated | service_role | anon | ""). En una SECURITY DEFINER, current_user es el owner y no sirve para saber quién llama. 039: EXECUTE revocado también a authenticated — no es un endpoint.';

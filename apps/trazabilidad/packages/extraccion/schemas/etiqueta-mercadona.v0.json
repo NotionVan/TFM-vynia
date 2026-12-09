@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.trazabilidad.local/extraccion/etiqueta-mercadona.v0.json",
+  "title": "Extracción de etiqueta de producto Mercadona (v0)",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "etiqueta-mercadona.v0"
+    },
+    "tipo_documento": {
+      "const": "etiqueta_mercadona"
+    },
+    "ilegible": {
+      "type": "boolean"
+    },
+    "motivo_ilegible": {
+      "$ref": "comunes.v0.json#/$defs/motivo_ilegible"
+    },
+    "producto_texto": {
+      "$ref": "comunes.v0.json#/$defs/campo_texto",
+      "description": "Denominación impresa en la etiqueta, texto crudo"
+    },
+    "numero_lote": {
+      "$ref": "comunes.v0.json#/$defs/campo_texto"
+    },
+    "caducidad": {
+      "$ref": "comunes.v0.json#/$defs/campo_fecha"
+    },
+    "cantidad": {
+      "$ref": "comunes.v0.json#/$defs/campo_numero",
+      "description": "Peso/volumen neto o unidades impresas en la etiqueta; null si no aparece"
+    },
+    "unidad": {
+      "$ref": "comunes.v0.json#/$defs/campo_unidad"
+    },
+    "campos_no_reconocidos": {
+      "$ref": "comunes.v0.json#/$defs/campos_no_reconocidos"
+    }
+  },
+  "required": [
+    "schema_version",
+    "tipo_documento",
+    "ilegible",
+    "motivo_ilegible",
+    "producto_texto",
+    "numero_lote",
+    "caducidad",
+    "cantidad",
+    "unidad",
+    "campos_no_reconocidos"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ilegible": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "motivo_ilegible": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ilegible": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "motivo_ilegible": {
+            "const": null
+          }
+        }
+      }
+    }
+  ]
+}

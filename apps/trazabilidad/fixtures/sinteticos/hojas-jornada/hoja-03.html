@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Hoja fin de jornada (foto difícil) — 06/07/2026</title>
+<style>
+  @page { size: A4; margin: 0; }
+  body {
+    margin: 0; padding: 0;
+    background: #6b675f;
+    display: flex; justify-content: center;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  .hoja {
+    width: 210mm; min-height: 297mm;
+    background: linear-gradient(115deg, #f2efe6 0%, #eae5d8 55%, #ddd6c4 100%);
+    box-shadow: 0 3px 14px rgba(0,0,0,.45);
+    padding: 20mm 15mm;
+    box-sizing: border-box;
+    color: #2b2b28;
+    position: relative;
+    transform: rotate(-1.2deg);
+    overflow: hidden;
+  }
+  /* sombra de foto tomada con poca luz en un lateral */
+  .hoja::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(100deg, rgba(0,0,0,.16) 0%, rgba(0,0,0,0) 30%);
+    pointer-events: none;
+  }
+  h1 {
+    font-size: 13pt; letter-spacing: 3px; text-transform: uppercase;
+    border-bottom: 1px dashed #8b8674; padding-bottom: 3mm; margin: 0 0 4mm 0;
+    color: #4a463c;
+  }
+  .fecha {
+    font-family: "Bradley Hand", "Segoe Script", cursive;
+    font-size: 13pt; color: #3a3f66; margin-bottom: 8mm;
+    opacity: .55; /* lápiz flojo: legible pero tenue */
+  }
+  table { width: 96%; border-collapse: collapse; font-size: 12pt; }
+  th {
+    font-size: 8.5pt; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #6d6752; border-bottom: 2px solid #6d6752;
+    padding: 2.5mm 2mm; text-align: left;
+  }
+  th.num, td.num { text-align: center; width: 32mm; }
+  td {
+    border-bottom: 1px dotted #a49d87; padding: 3.4mm 2mm;
+    font-family: "Bradley Hand", "Segoe Script", cursive;
+    color: #2c3260; font-size: 13pt;
+  }
+  tr:nth-child(3) td { transform: skewX(-3deg) translateY(1px); } /* fila torcida */
+  .emborronado {
+    position: relative; display: inline-block;
+    filter: blur(2.6px);
+    color: #4c4a55;
+  }
+  .emborronado::after {
+    content: ""; position: absolute; inset: -3mm -4mm;
+    background: radial-gradient(ellipse at center, rgba(60,58,70,.55), rgba(60,58,70,.15) 60%, rgba(60,58,70,0) 78%);
+    border-radius: 50%;
+  }
+  .sello {
+    position: absolute; right: 18mm; bottom: 30mm;
+    border: 2.5px solid rgba(160,40,40,.5); color: rgba(160,40,40,.55);
+    font-family: Arial, sans-serif; font-size: 10pt; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 2px;
+    padding: 2mm 5mm; border-radius: 2mm;
+    transform: rotate(-11deg);
+  }
+  .pie {
+    margin-top: 14mm; font-family: "Bradley Hand", "Segoe Script", cursive;
+    font-size: 12pt; color: #3a3f66;
+  }
+</style>
+</head>
+<body>
+<div class="hoja">
+  <h1>Obrador Demo — cierre del día</h1>
+  <div class="fecha">6-7-26</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th class="num">Según pedidos</th>
+        <th class="num">Sobrante</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Bollitos</td><td class="num">22</td><td class="num">3</td></tr>
+      <tr><td>Hogaza sarraceno</td><td class="num">7</td><td class="num">1</td></tr>
+      <tr><td>Chapatas</td><td class="num">16</td><td class="num"><span class="emborronado">5</span></td></tr>
+      <tr><td>choco brownie</td><td class="num">9</td><td class="num">2</td></tr>
+      <tr><td>Tarta de queso</td><td class="num">2</td><td class="num">0</td></tr>
+      <tr><td>Pan de molde</td><td class="num">4</td><td class="num">2</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pie">ojo: mañana doble de bollitos (encargo cafetería)</div>
+  <div class="sello">Revisado APPCC</div>
+</div>
+</body>
+</html>

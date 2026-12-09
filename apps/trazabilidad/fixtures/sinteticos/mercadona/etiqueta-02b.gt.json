@@ -1,0 +1,15 @@
+{
+  "schema_version": "etiqueta-mercadona.v0",
+  "tipo_documento": "etiqueta_mercadona",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "producto_texto": { "valor": "Gasificante para repostería Hacendado · 16 sobres dobles (litines) · sin gluten", "confianza": 1.0, "ilegible": false },
+  "numero_lote": { "valor": "26102C", "confianza": 1.0, "ilegible": false },
+  "caducidad": { "valor": "2027-11-30", "confianza": 1.0, "ilegible": false },
+  "cantidad": { "valor": 94, "confianza": 1.0, "ilegible": false },
+  "unidad": { "valor": "g", "confianza": 1.0, "ilegible": false },
+  "campos_no_reconocidos": [
+    { "texto": "Contenido neto: 16 sobres · 94 g", "zona": "desconocida" },
+    { "texto": "Modo de empleo: mezclar un sobre blanco y uno morado por cada 500 g de harina. Fabricado en España.", "zona": "pie" }
+  ]
+}

@@ -1,0 +1,55 @@
+<!-- Etiqueta sintética DIFÍCIL — Huevos camperos, compra-02. Tinta corrida y sello superpuesto:
+     el número de huevos y su zona quedan ilegibles; lote y caducidad legibles con esfuerzo. -->
+<style>
+  .fondo-e2c { background:#d6cfc0; padding:36px; display:flex; justify-content:center; }
+  .cont-e2c { position: relative; }
+  .etq-e2c {
+    width: 390px; background: #c9a468;
+    background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.04) 0 2px, transparent 2px 7px);
+    font-family: "Arial Narrow", Arial, sans-serif; color: #3d2e10;
+    padding: 20px 22px; border-radius: 4px;
+    transform: rotate(2.4deg);
+    box-shadow: 0 4px 12px rgba(0,0,0,.35);
+  }
+  .etq-e2c h1 { font-size: 20px; margin: 0; font-weight: 900; }
+  .etq-e2c .sub { font-size: 12.5px; margin: 2px 0 12px; }
+  /* zona de la docena: manchada e ilegible */
+  .etq-e2c .doc-manchado {
+    display: inline-block; padding: 4px 14px; border: 3px solid rgba(61,46,16,.5);
+    border-radius: 8px; font-size: 26px; font-weight: 900;
+    color: rgba(61,46,16,.18);
+    filter: blur(2.6px);
+    text-shadow: 1px 2px 3px rgba(61,46,16,.25);
+  }
+  .etq-e2c .tinta {
+    font-family: "Courier New", monospace; font-size: 13px; color: #571313;
+    display: inline-block; vertical-align: middle; margin-left: 14px; line-height: 1.5;
+    opacity: .82;
+  }
+  .sello-e2c {
+    position: absolute; top: 34px; right: -6px;
+    border: 3px double rgba(30,60,140,.45); color: rgba(30,60,140,.45);
+    border-radius: 50%; width: 96px; height: 96px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font: bold 10px/1.2 Arial, sans-serif; transform: rotate(-16deg);
+    pointer-events: none;
+  }
+</style>
+<div class="fondo-e2c">
+  <div class="cont-e2c">
+    <div class="etq-e2c">
+      <h1>HUEVOS FRESCOS CAMPEROS</h1>
+      <div class="sub">Categoría A · Clase L · Hacendado</div>
+      <div>
+        <span class="doc-manchado">1&#8203;?</span>
+        <span class="tinta">
+          Consumir preferentemente<br>
+          antes del: 26/07/2026<br>
+          LOTE: 3ES261120087
+        </span>
+      </div>
+      <div style="font-size:9.5px;margin-top:12px;">Granja registrada 1ES2611 · Mantener refrigerado tras la compra.</div>
+    </div>
+    <div class="sello-e2c">CONTROL<br>CALIDAD<br>MERC.</div>
+  </div>
+</div>

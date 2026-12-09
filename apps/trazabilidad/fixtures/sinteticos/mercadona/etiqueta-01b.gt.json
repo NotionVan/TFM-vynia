@@ -1,0 +1,14 @@
+{
+  "schema_version": "etiqueta-mercadona.v0",
+  "tipo_documento": "etiqueta_mercadona",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "producto_texto": { "valor": "Mantequilla SIN LACTOSA · Hacendado", "confianza": 1.0, "ilegible": false },
+  "numero_lote": { "valor": "26158 A2", "confianza": 1.0, "ilegible": false },
+  "caducidad": { "valor": "2026-10-04", "confianza": 1.0, "ilegible": false },
+  "cantidad": { "valor": 250, "confianza": 1.0, "ilegible": false },
+  "unidad": { "valor": "g", "confianza": 1.0, "ilegible": false },
+  "campos_no_reconocidos": [
+    { "texto": "FECHA DE CADUCIDAD", "zona": "desconocida" }
+  ]
+}

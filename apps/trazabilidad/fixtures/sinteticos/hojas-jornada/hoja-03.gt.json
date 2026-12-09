@@ -1,0 +1,52 @@
+{
+  "schema_version": "hoja-jornada.v0",
+  "tipo_documento": "hoja_jornada",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "cabecera": {
+    "fecha": { "valor": "2026-07-06", "confianza": 0.72, "ilegible": false }
+  },
+  "lineas": [
+    {
+      "texto_original": "Bollitos    22    3",
+      "producto_texto": { "valor": "Bollitos", "confianza": 0.96, "ilegible": false },
+      "pedidos": { "valor": 22, "confianza": 0.94, "ilegible": false },
+      "sobrante": { "valor": 3, "confianza": 0.93, "ilegible": false }
+    },
+    {
+      "texto_original": "Hogaza sarraceno    7    1",
+      "producto_texto": { "valor": "Hogaza sarraceno", "confianza": 0.93, "ilegible": false },
+      "pedidos": { "valor": 7, "confianza": 0.92, "ilegible": false },
+      "sobrante": { "valor": 1, "confianza": 0.9, "ilegible": false }
+    },
+    {
+      "texto_original": "Chapatas    16    [emborronado]",
+      "producto_texto": { "valor": "Chapatas", "confianza": 0.91, "ilegible": false },
+      "pedidos": { "valor": 16, "confianza": 0.88, "ilegible": false },
+      "sobrante": { "valor": null, "confianza": 0, "ilegible": true }
+    },
+    {
+      "texto_original": "choco brownie    9    2",
+      "producto_texto": { "valor": "choco brownie", "confianza": 0.94, "ilegible": false },
+      "pedidos": { "valor": 9, "confianza": 0.92, "ilegible": false },
+      "sobrante": { "valor": 2, "confianza": 0.91, "ilegible": false }
+    },
+    {
+      "texto_original": "Tarta de queso    2    0",
+      "producto_texto": { "valor": "Tarta de queso", "confianza": 0.95, "ilegible": false },
+      "pedidos": { "valor": 2, "confianza": 0.93, "ilegible": false },
+      "sobrante": { "valor": 0, "confianza": 0.92, "ilegible": false }
+    },
+    {
+      "texto_original": "Pan de molde    4    2",
+      "producto_texto": { "valor": "Pan de molde", "confianza": 0.94, "ilegible": false },
+      "pedidos": { "valor": 4, "confianza": 0.93, "ilegible": false },
+      "sobrante": { "valor": 2, "confianza": 0.92, "ilegible": false }
+    }
+  ],
+  "campos_no_reconocidos": [
+    { "texto": "Obrador Demo — cierre del día", "zona": "cabecera" },
+    { "texto": "ojo: mañana doble de bollitos (encargo cafetería)", "zona": "pie" },
+    { "texto": "Revisado APPCC", "zona": "pie" }
+  ]
+}

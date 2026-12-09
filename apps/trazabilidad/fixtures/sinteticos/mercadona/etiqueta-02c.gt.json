@@ -1,0 +1,16 @@
+{
+  "schema_version": "etiqueta-mercadona.v0",
+  "tipo_documento": "etiqueta_mercadona",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "producto_texto": { "valor": "HUEVOS FRESCOS CAMPEROS Categoría A · Clase L · Hacendado", "confianza": 0.97, "ilegible": false },
+  "numero_lote": { "valor": "3ES261120087", "confianza": 0.86, "ilegible": false },
+  "caducidad": { "valor": "2026-07-26", "confianza": 0.88, "ilegible": false },
+  "cantidad": { "valor": null, "confianza": 0, "ilegible": true },
+  "unidad": { "valor": null, "confianza": 0, "ilegible": true },
+  "campos_no_reconocidos": [
+    { "texto": "Consumir preferentemente antes del:", "zona": "desconocida" },
+    { "texto": "Sello superpuesto: CONTROL CALIDAD MERC.", "zona": "desconocida" },
+    { "texto": "Granja registrada 1ES2611 · Mantener refrigerado tras la compra.", "zona": "pie" }
+  ]
+}

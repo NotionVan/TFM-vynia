@@ -1,0 +1,44 @@
+<!-- Ticket Mercadona sintético — compra-02. Papel térmico algo desvaído y ligeramente torcido, pero legible. -->
+<style>
+  .fondo-t2 { background:#ddd8ce; padding:32px 0; display:flex; justify-content:center; }
+  .ticket-t2 {
+    width: 296px;
+    background: linear-gradient(175deg, #faf7ee 70%, #efe9d9);
+    box-shadow: 0 3px 10px rgba(0,0,0,.28);
+    padding: 16px 13px 26px;
+    font-family: "Lucida Console", Monaco, monospace;
+    font-size: 11px;
+    line-height: 1.4;
+    color: rgba(60, 58, 52, 0.82); /* tinta térmica desvaída */
+    transform: rotate(-1.2deg);
+  }
+  .ticket-t2 .centro { text-align: center; }
+  .ticket-t2 .logo { font-weight: bold; font-size: 14px; letter-spacing: 2px; color: rgba(50,48,44,.9); }
+  .ticket-t2 .linea { display: flex; justify-content: space-between; white-space: pre; }
+  .ticket-t2 .sep { border-top: 1px dashed rgba(120,115,105,.6); margin: 6px 0; }
+  .ticket-t2 .palido { color: rgba(90,86,78,.55); } /* zona más quemada del papel */
+</style>
+<div class="fondo-t2">
+  <div class="ticket-t2">
+    <div class="centro logo">MERCADONA S.A.</div>
+    <div class="centro">A-46103834</div>
+    <div class="centro">C/ DE LA PRUEBA, 4</div>
+    <div class="centro">11000 CIUDAD DEMO</div>
+    <div class="sep"></div>
+    <div class="linea"><span>05/07/2026 10:12</span><span>OP: 048113</span></div>
+    <div>FACTURA SIMPLIFICADA: 2312-027-091544</div>
+    <div class="sep"></div>
+    <div class="linea"><span>1 AZUCAR GLAS</span><span>0,95</span></div>
+    <div class="linea"><span>1 GASIFICANTE REPOSTERIA</span><span>0,75</span></div>
+    <div class="linea"><span>1 ALMENDRA MOLIDA</span><span>2,75</span></div>
+    <div class="linea"><span>1 HUEVO CAMPERO L 12</span><span>2,90</span></div>
+    <div class="sep"></div>
+    <div class="linea"><span><b>TOTAL (€)</b></span><span><b>7,35</b></span></div>
+    <div class="linea palido"><span>EFECTIVO</span><span>10,00</span></div>
+    <div class="linea palido"><span>CAMBIO</span><span>2,65</span></div>
+    <div class="sep"></div>
+    <div class="centro palido">IVA 4% BASE 3,56 CUOTA 0,14</div>
+    <div class="centro palido">IVA 10% BASE 3,32 CUOTA 0,33</div>
+    <div class="centro palido" style="margin-top:8px;">GRACIAS POR SU VISITA</div>
+  </div>
+</div>

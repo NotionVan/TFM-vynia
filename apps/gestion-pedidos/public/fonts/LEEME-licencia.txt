@@ -1,0 +1,24 @@
+Roboto Condensed — fuente redistribuida desde este dominio
+==========================================================
+
+Fichero: roboto-condensed-var-latin.woff2 (variable, wght 100..900, subset latin)
+Origen:  Google Fonts — https://fonts.google.com/specimen/Roboto+Condensed
+Añadido: 2026-09-07 (PERF-20). Hasta entonces la fuente se pedía a
+         fonts.googleapis.com y la propia CSP de la app la bloqueaba.
+
+PENDIENTE — verificar y completar antes de dar esto por cerrado
+--------------------------------------------------------------
+Al autoalojar el binario pasamos a REDISTRIBUIRLO desde pedidos.example.com, y eso
+obliga a acompañarlo de su aviso de licencia. Aquí NO se afirma cuál es porque
+no se comprobó en el momento de subirlo: Roboto se ha distribuido bajo Apache
+License 2.0 durante años, pero Google ha ido migrando familias a la SIL Open
+Font License, así que hay que mirar cuál aplica a la versión concreta de este
+fichero en vez de darlo por sabido.
+
+Qué hace falta:
+  1. Confirmar la licencia vigente de Roboto Condensed en Google Fonts.
+  2. Guardar aquí el texto íntegro de esa licencia (Apache 2.0 y OFL exigen las
+     dos incluir una copia al redistribuir).
+  3. Anotar la versión exacta de la fuente descargada.
+
+Lo señaló la auditoría de calidad y seguridad del 7-sep-2026.

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.trazabilidad.local/extraccion/fusion-mercadona.v0.json",
+  "title": "Estado de fusión ticket + etiquetas Mercadona (v0) — computado por el servicio del borrador, no es salida del modelo",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": "fusion-mercadona.v0" },
+    "lineas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "linea_idx": { "type": "integer", "minimum": 0 },
+          "estado": { "enum": ["casada", "ambigua", "sin_etiqueta", "descartada"] },
+          "asignaciones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "etiqueta_id": { "type": "string", "minLength": 1 },
+                "score": { "type": "number", "minimum": 0, "maximum": 1 },
+                "origen": { "enum": ["auto", "manual"] }
+              },
+              "required": ["etiqueta_id", "score", "origen"],
+              "additionalProperties": false
+            }
+          },
+          "motivo_descarte": {
+            "type": ["string", "null"],
+            "description": "Texto libre, nunca un enum (§10.5). Solo tiene sentido en estado 'descartada'; opcional incluso entonces."
+          }
+        },
+        "required": ["linea_idx", "estado", "asignaciones", "motivo_descarte"],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": { "properties": { "estado": { "const": "casada" } } },
+            "then": { "properties": { "asignaciones": { "minItems": 1 } } }
+          },
+          {
+            "if": { "properties": { "estado": { "enum": ["sin_etiqueta", "descartada"] } } },
+            "then": { "properties": { "asignaciones": { "maxItems": 0 } } }
+          },
+          {
+            "if": { "properties": { "estado": { "enum": ["casada", "ambigua", "sin_etiqueta"] } } },
+            "then": { "properties": { "motivo_descarte": { "const": null } } }
+          }
+        ]
+      }
+    },
+    "etiquetas_huerfanas": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "etiquetas_ambiguas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "etiqueta_id": { "type": "string", "minLength": 1 },
+          "candidatas": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "linea_idx": { "type": "integer", "minimum": 0 },
+                "score": { "type": "number", "minimum": 0, "maximum": 1 }
+              },
+              "required": ["linea_idx", "score"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["etiqueta_id", "candidatas"],
+        "additionalProperties": false
+      }
+    },
+    "confirmable": { "type": "boolean" },
+    "motivos_no_confirmable": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "required": [
+    "schema_version", "lineas", "etiquetas_huerfanas",
+    "etiquetas_ambiguas", "confirmable", "motivos_no_confirmable"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "confirmable": { "const": true } } },
+      "then": { "properties": { "motivos_no_confirmable": { "maxItems": 0 } } }
+    },
+    {
+      "if": { "properties": { "confirmable": { "const": false } } },
+      "then": { "properties": { "motivos_no_confirmable": { "minItems": 1 } } }
+    }
+  ]
+}

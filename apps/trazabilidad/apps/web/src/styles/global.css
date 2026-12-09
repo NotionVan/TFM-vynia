@@ -1,0 +1,2320 @@
+/* Lenguaje visual de Traza (docs/lenguaje-visual.md): tokens como variables
+   CSS, keyframes, clases utilitarias, media queries y print. El resto va inline
+   en los componentes (styles/shared.ts), que LEEN estas variables.
+   Fuentes autoalojadas (@fontsource-variable, importadas en main.tsx). */
+
+:root {
+  /* MARCA — lo único que cambia por obrador. Por defecto la paleta NEUTRA:
+     un obrador sin tema propio nunca ve los colores de otro. El tema lo pone
+     lib/marca.ts en <html data-tema="…"> (mapa slug → tema en lib/tema.ts). */
+  --marca: #3e5c76;
+  --marca-hover: #324b61;
+  --tinta: #1d2433;
+  --tinte: #e6eef5;
+  --lienzo: #f2f1ee;
+  --linea: #b7c4d1;
+
+  /* FIJOS para todos los obradores */
+  --superficie: #ffffff;
+  --texto-2: #5f7480;
+  --texto-3: #8b8b8b;
+  --linea-suave: rgba(27, 28, 57, 0.1);
+  --ok: #2e7d32;
+  --ok-bg: #e8f5e9;
+  --info: #1565c0;
+  --info-bg: #e3f2fd;
+  --aviso: #e65100;
+  --aviso-bg: #fff3e0;
+  --error: #c62828;
+  --error-bg: #ffebee;
+  --neutro-bg: #f0f0f0;
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 16px;
+  --r-xl: 20px;
+  --sombra-1: 0 1px 3px rgba(27, 28, 57, 0.05);
+  --sombra-2: 0 4px 24px rgba(27, 28, 57, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --mov: 200ms ease;
+  --mov-lento: 320ms cubic-bezier(0.4, 0, 0.2, 1);
+  --f-titulo: 'Roboto Condensed Variable', 'Roboto Condensed', 'Inter Variable', system-ui, sans-serif;
+  --f-cuerpo: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* ESPACIADO — rediseño v2 / fase 1 (piezas de components/ui/). Escala de 4px. */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-5: 24px;
+  --e-6: 32px;
+
+  /* Overlay de modal/hoja: MISMO valor que el rgba(27,28,57,0.35) hardcodeado
+     hoy en Cierres.tsx, Recepciones.tsx, Recetas.tsx y LineasPendientes.tsx —
+     tokenizarlo no cambia nada visualmente hasta que esas fases lo adopten. */
+  --velo: rgba(27, 28, 57, 0.35);
+
+  /* Título de pantalla (34/40, ver .tit-pantalla) expresado como tokens para
+     que las piezas nuevas (Cabecera) lo lean sin duplicar el valor. */
+  --t-titulo-size: 34px;
+  --t-titulo-lh: 40px;
+
+  /* Letra de los controles de formulario (selects, inputs, fechas). 16px por
+     defecto porque por debajo iOS hace zoom al enfocar el campo; en escritorio
+     con ratón baja a 14px (ver el @media de abajo): a 16px el texto de un
+     desplegable pesaba más que el título en negrita de su propia tarjeta
+     (Catálogo, 22-sep) y cortaba nombres de receta que a 14px caben. */
+  --f-control: 1rem;
+
+  /* Ancho fluido (rediseño v2, sep-2026): el shell ya no está capado a 1240px
+     — crece con la pantalla hasta 1680px, con margen lateral proporcional al
+     viewport. .contenido y .barra-inner LEEN estos dos tokens y tienen que
+     quedar exactamente alineados (mismo max-width, mismo padding lateral en
+     cada breakpoint): el logo de la barra cae sobre el título de la pantalla. */
+  --ancho-max: 1680px;
+  --margen-lateral: clamp(1rem, 3vw, 3rem);
+
+  font-family: var(--f-cuerpo);
+  color: var(--tinta);
+}
+
+@media (min-width: 860px) {
+  :root {
+    --t-titulo-size: 40px;
+    --t-titulo-lh: 46px;
+  }
+}
+@media (min-width: 860px) and (pointer: fine) {
+  :root {
+    --f-control: 14px;
+  }
+}
+
+/* Vynia: idéntica a la app de Pedidos */
+:root[data-tema='vynia'] {
+  --marca: #4f6867;
+  --marca-hover: #3d5655;
+  --tinta: #1b1c39;
+  --tinte: #e1f2fc;
+  --lienzo: #efe9e4;
+  --linea: #a2c2d0;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  /* Hueco reservado por el banner de actualización (0 cuando no hay banner) */
+  padding-top: var(--banner-h, 0px);
+  background: var(--lienzo);
+  color: var(--tinta);
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+
+button {
+  font: inherit;
+}
+
+a {
+  color: var(--marca);
+}
+
+code {
+  font-size: 0.92em;
+  background: rgba(27, 28, 57, 0.06);
+  border-radius: 6px;
+  padding: 0.05em 0.35em;
+}
+
+/* Campos: foco = borde de marca + halo de 3 px (como Pedidos). El !important
+   es porque el borde base va inline en inputStyle. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--marca) !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--marca) 16%, transparent);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 2px;
+}
+
+/* Botones (la clase se llama btn-shine por historia: el brillo en bucle se
+   quitó; queda el gesto de pulsar y el hover). Casi todos los primarios de la
+   app llevan esta clase. */
+.btn-shine,
+.btn-sec {
+  transition: background var(--mov), transform var(--mov), box-shadow var(--mov), filter var(--mov);
+}
+.btn-shine:hover:not(:disabled) {
+  background: var(--marca-hover) !important;
+}
+.btn-shine:active:not(:disabled),
+.btn-sec:active:not(:disabled) {
+  transform: scale(0.97);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default !important;
+}
+
+ul.plana {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---- Keyframes ---- */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes iconPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+  }
+  70% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes lumaSpin {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(0.94);
+  }
+}
+
+/* Entrada staggered: aplicar .anim-card y animationDelay inline por índice */
+.anim-card {
+  animation: slideUp var(--mov-lento) both;
+}
+
+.icon-pop:hover svg {
+  animation: iconPop 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Loader de marca (no spinners genéricos): monograma V pulsando */
+.loader-vynia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 0;
+  color: var(--marca);
+}
+
+.loader-vynia .luma-img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  animation: lumaSpin 1.3s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  box-shadow: var(--sombra-2);
+}
+
+/* ---- Layout / navegación ---- */
+.app {
+  /* Resta el hueco del banner para no generar scroll vertical fantasma */
+  min-height: calc(100dvh - var(--banner-h, 0px));
+  display: flex;
+  flex-direction: column;
+}
+
+.contenido {
+  flex: 1;
+  width: 100%;
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: 1rem var(--margen-lateral) calc(6rem + env(safe-area-inset-bottom)); /* hueco para la barra inferior */
+}
+
+/* Cabecera clara y translúcida: el cristal se reserva a lo que flota.
+   La franja (fondo, blur, borde) va de borde a borde; el CONTENIDO va dentro
+   de .barra-inner, con el mismo ancho máximo que .wrap/.contenido para que
+   marca, pestañas e iconos queden alineados con lo que hay debajo. */
+.barra {
+  position: sticky;
+  top: var(--banner-h, 0px);
+  z-index: 20;
+  padding: 8px 0;
+  background: color-mix(in srgb, var(--lienzo) 84%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  backdrop-filter: saturate(1.6) blur(16px);
+  border-bottom: 1px solid var(--linea-suave);
+}
+@supports not (background: color-mix(in srgb, red 50%, blue)) {
+  .barra { background: var(--lienzo); }
+}
+.barra-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 var(--margen-lateral); /* el mismo lateral que .contenido: el logo cae sobre el título */
+}
+.barra-marca {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-decoration: none;
+}
+.barra-marca img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+}
+.barra-wm {
+  font: 600 13px/1.2 var(--f-titulo);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--marca);
+  min-width: 0;
+}
+.barra-wm small {
+  display: block;
+  font: 500 11px/1.3 var(--f-cuerpo);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--texto-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.barra-acc {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.ico-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--texto-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--mov), color var(--mov);
+}
+.ico-btn:hover,
+.ico-btn.activo {
+  background: var(--tinte);
+  color: var(--marca);
+}
+
+/* Pestañas de escritorio (dentro de la cabecera). El centrado real lo hace
+   la rejilla de .barra-inner en escritorio (justify-self), no un margin auto:
+   dos márgenes automáticos compitiendo en el mismo flex (este y el de
+   .barra-acc) repartían el hueco 1:2 y dejaban las pestañas cargadas a la
+   izquierda con un vacío doble antes de los iconos. */
+.tabs {
+  display: none;
+  gap: 2px;
+  position: relative;
+  min-width: 0;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--texto-2);
+  font: 600 14px var(--f-titulo);
+  letter-spacing: 0.02em;
+  padding: 8px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--mov), color var(--mov);
+}
+.tab:hover {
+  color: var(--marca);
+}
+.tab.activo {
+  background: var(--tinte);
+  color: var(--marca);
+  font-weight: 700;
+}
+
+/* Las 8 secciones ya no caben con icono+texto entre 860 y 1279px (antes eran
+   6 + «Más»): en esa franja la pestaña se reduce a un cuadrado de icono
+   (44×44, mínimo táctil) con el texto oculto de forma accesible (sr-only,
+   no display:none — sigue en el árbol de accesibilidad). A partir de 1280px
+   vuelve a caber icono + texto como siempre.
+   El corte medido a 1240px (encargo original) no llegaba: con las 8
+   pestañas completas ahí sobraban solo ~6px a cada lado de `.tabs`, por
+   debajo del margen de 12px pedido — medido con medir.js contra un servidor
+   local en la fase de verificación de esta tanda (ver informe). Se sube el
+   corte a 1280px en vez de reducir el tamaño de letra. */
+@media (min-width: 860px) and (max-width: 1279.98px) {
+  .tab {
+    padding: 0;
+    width: 44px;
+    justify-content: center;
+  }
+  .tab__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* Barra inferior en móvil: 4 + «Más», la activa es una cajita clara (Pedidos) */
+.pie {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--linea-suave);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+.pie a,
+.pie button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--texto-3);
+  font: 500 11px var(--f-titulo);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pie .cj {
+  width: 36px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  transition: background var(--mov);
+}
+.pie .activo {
+  color: var(--marca);
+  font-weight: 700;
+}
+.pie .activo .cj {
+  background: var(--tinte);
+}
+
+/* Menú «Más»: hoja inferior en móvil, desplegable en escritorio */
+.mas-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(27, 28, 57, 0.28);
+}
+.mas-menu {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  z-index: 41;
+  background: var(--superficie);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sombra-2);
+  border: 1px solid var(--linea-suave);
+  padding: 6px;
+  animation: slideUp var(--mov) both;
+}
+.mas-menu a,
+.mas-menu button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: none;
+  background: transparent;
+  border-radius: var(--r-m);
+  color: var(--tinta);
+  font: 600 15px var(--f-cuerpo);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+.mas-menu a:hover,
+.mas-menu button:hover,
+.mas-menu a.activo {
+  background: var(--tinte);
+  color: var(--marca);
+}
+.mas-menu hr {
+  border: none;
+  border-top: 1px solid var(--linea-suave);
+  margin: 4px 8px;
+}
+
+@media (min-width: 860px) {
+  .pie {
+    display: none;
+  }
+  /* Tres columnas: marca · pestañas centradas de verdad · iconos */
+  .barra-inner {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+  }
+  .tabs {
+    display: flex;
+    justify-self: center;
+  }
+  .barra {
+    padding: 10px 0;
+  }
+  .contenido {
+    padding: 1.5rem var(--margen-lateral) 3rem;
+  }
+  .mas-velo {
+    background: transparent;
+    z-index: 15; /* por DEBAJO de la cabecera: el desplegable vive dentro de ella */
+  }
+  .mas-menu {
+    position: absolute;
+    left: auto;
+    right: 0;
+    top: calc(100% + 8px);
+    bottom: auto;
+    width: 240px;
+    border-radius: var(--r-l);
+  }
+  .solo-movil {
+    display: none !important;
+  }
+}
+
+@media (max-width: 859.9px) {
+  .barra-wm small,
+  .solo-escritorio {
+    display: none !important;
+  }
+}
+
+/* Título de pantalla (34 móvil / 40 escritorio) */
+.tit-pantalla {
+  font: 700 34px/1.1 var(--f-titulo);
+  letter-spacing: -0.01em;
+  margin: 0.5rem 0 2px;
+  color: var(--tinta);
+}
+.sub-pantalla {
+  color: var(--texto-2);
+  font-size: 15px;
+  margin: 0 0 1.25rem;
+  max-width: 70ch;
+}
+@media (min-width: 860px) {
+  .tit-pantalla {
+    font-size: 40px;
+  }
+}
+
+/* Lista agrupada: filas con separador fino dentro de UNA superficie */
+.lista-filas > * {
+  border-bottom: 1px solid var(--linea-suave);
+}
+.lista-filas > *:last-child {
+  border-bottom: none;
+}
+.fila-accion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  min-height: 64px;
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--mov);
+}
+a.fila-accion:hover,
+button.fila-accion:hover {
+  background: color-mix(in srgb, var(--tinte) 45%, transparent);
+}
+
+/* Tablas que en móvil pasan a fichas apiladas (sin scroll horizontal):
+   <table class="tabla-fichas"> con data-etiqueta en cada <td>. */
+@media (max-width: 719.9px) {
+  .tabla-fichas,
+  .tabla-fichas tbody,
+  .tabla-fichas tr,
+  .tabla-fichas td {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .tabla-fichas thead {
+    display: none;
+  }
+  .tabla-fichas tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--linea-suave);
+  }
+  .tabla-fichas tr:last-child {
+    border-bottom: none;
+  }
+  .tabla-fichas td {
+    padding: 4px 0 !important;
+    border: none !important;
+  }
+  .tabla-fichas td[data-etiqueta]::before {
+    content: attr(data-etiqueta);
+    display: block;
+    font: 700 11px var(--f-titulo);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--marca);
+    margin-bottom: 3px;
+  }
+  .tabla-fichas td input,
+  .tabla-fichas td select {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+/* Grid de tarjetas: auto-fill minmax(320px, 1fr); 1 col en móvil */
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 0.9rem;
+}
+
+@media (max-width: 379.9px) {
+  .grid-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Grid de fichas del Catálogo (fase 4 del rediseño v2): mismo patrón que
+   .grid-cards de arriba, pero con mínimo 240px en vez de 320 — las fichas de
+   producto/ingrediente/proveedor son más ligeras que las de Lotes y caben más
+   por fila a 1280px. Con 240px de mínimo, dos columnas ya no entran por
+   debajo de ~495px de contenedor, así que en el ancho de referencia móvil
+   (390px) sigue siendo una sola columna sin necesidad de forzarlo — el
+   @media de abajo es solo el mismo cinturón de seguridad que .grid-cards ya
+   tenía, para contenedores más estrechos todavía. */
+.grid-fichas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.9rem;
+}
+
+/* Solo la sección Productos del Catálogo (no Ingredientes ni Proveedores):
+   cada ficha lleva además un <select> de receta con nombres largos — 300px
+   de mínimo evita que ese select quede recortado como pasaba con 240px.
+   Definida ANTES del @media de abajo a propósito: así el 1fr de <380px
+   sigue ganando en el cascade también para esta variante (misma
+   especificidad, gana quien va después en el fichero). */
+.grid-fichas--productos {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+@media (max-width: 379.9px) {
+  .grid-fichas {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Catálogo: filtros (pages/Catalogo.tsx) ---- */
+/* Fila de chips debajo de la cabecera de cada sección (Productos e
+   Ingredientes). En escritorio se envuelve en varias líneas; por debajo de
+   860px no hay sitio para envolver sin empujar el contenido, así que pasa a
+   una sola fila con scroll horizontal (misma idea que una barra de tabs
+   móvil) — scrollbar-width:none + el pseudo-elemento webkit la ocultan sin
+   quitar el scroll. */
+.filtros {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  flex-wrap: wrap;
+  margin: 0.5rem 0 0.75rem;
+}
+@media (max-width: 859.9px) {
+  .filtros {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 6px; /* que el anillo de foco de un chip no se recorte */
+  }
+  .filtros::-webkit-scrollbar {
+    display: none;
+  }
+}
+.filtros__etiqueta {
+  flex-shrink: 0;
+  align-self: center;
+}
+.chip-filtro {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--linea);
+  background: var(--superficie);
+  font: 600 13px var(--f-cuerpo);
+  color: var(--texto-2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--mov), color var(--mov), border-color var(--mov);
+}
+.chip-filtro span {
+  color: var(--texto-3);
+  font-weight: 600;
+}
+.chip-filtro[aria-pressed='true'] {
+  background: var(--tinte);
+  border-color: var(--marca);
+  color: var(--marca);
+}
+.chip-filtro[aria-pressed='true'] span {
+  color: var(--marca);
+}
+@media (max-width: 859.9px) {
+  .chip-filtro {
+    min-height: 44px;
+  }
+}
+
+/* Cabecera: en móvil los botones se quedan en icono para que quepan el
+   wordmark, la versión, Ayuda y Salir sin desbordar. */
+@media (max-width: 519.9px) {
+  .ocultar-movil {
+    display: none;
+  }
+}
+
+/* Recepciones: dos columnas en pantalla ancha, una sola en móvil (inline styles
+   no admiten @media, por eso el layout responsive vive aquí como clases). */
+.recepciones-layout {
+  display: grid;
+  grid-template-columns: 1fr;          /* móvil: lista arriba, detalle debajo */
+  gap: 1.25rem;
+  align-items: start;
+}
+.recepcion-detalle {
+  display: grid;
+  grid-template-columns: 1fr;          /* móvil: foto arriba, formulario debajo */
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (min-width: 720px) {
+  .recepciones-layout { grid-template-columns: minmax(220px, 280px) 1fr; }
+  .recepcion-detalle  { grid-template-columns: minmax(200px, 320px) 1fr; }
+}
+@media (min-width: 1400px) {
+  /* Pantalla ancha: la lista puede crecer un poco y, si hay adjunto, la
+     columna del PDF/foto merece más sitio. */
+  .recepciones-layout { grid-template-columns: minmax(260px, 340px) 1fr; }
+  .recepcion-detalle  { grid-template-columns: minmax(320px, 480px) 1fr; }
+}
+/* Sin adjunto (Recetas: sin PDF): el detalle no reserva la columna — una sola,
+   y el aviso queda como nota breve encima del formulario, no como bloque
+   ocupando media pantalla en un monitor grande. */
+.recepcion-detalle--sin-adjunto {
+  grid-template-columns: 1fr;
+}
+/* Foto a ancho completo en móvil, pero acotada en alto para no tapar el formulario */
+@media (max-width: 719.9px) {
+  .recepcion-foto { max-height: 60vh; object-fit: contain; }
+}
+
+/* Métricas del dashboard: 2 col en móvil, auto en grande */
+.grid-metricas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.9rem;
+}
+
+@media (min-width: 720px) {
+  .grid-metricas {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Árbol de trazabilidad */
+.arbol,
+.arbol-nivel2 {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--linea);
+}
+
+.nodo {
+  padding: 0.35rem 0;
+}
+
+/* ==========================================================================
+   Piezas de UI compartidas — rediseño v2 / fase 1 (apps/web/src/components/ui/)
+   Todas las clases de aquí abajo son nuevas y NO las usa ninguna pantalla
+   todavía (esta fase no toca pantallas). Conviven con el estilo inline de
+   styles/shared.ts (@deprecated) mientras las fases siguientes migran.
+   ========================================================================== */
+
+/* ---- Card: base sin recorte + modificador opt-in ----
+   La regla de recorte por defecto vivía en cardStyle (styles/shared.ts) como
+   overflow:hidden. Se quita de ahí (ver esa cabecera): el único uso real que
+   dependía de recortar era la barra de acento de 3px (barraEstado), y esa
+   barra ahora se redondea a sí misma en vez de depender del contenedor — ver
+   el comentario en shared.ts. Esta clase .card es la base para cuando una
+   pieza nueva (o una pantalla migrada en una fase futura) sustituya el estilo
+   inline por className; hoy no la referencia nadie. */
+.card {
+  position: relative;
+  background: var(--superficie);
+  border: 1px solid var(--linea-suave);
+  border-radius: var(--r-l);
+  box-shadow: var(--sombra-1);
+  padding: 1rem 1.25rem;
+}
+.card--recorta {
+  overflow: hidden;
+}
+
+/* ---- Button (components/ui/Button.tsx) ----
+   4 variantes × 2 tamaños. Sin animación en bucle: solo hover/active/spinner
+   de carga (que para en cuanto cargando=false). */
+.btn {
+  --btn-h: 44px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--btn-h);
+  padding: 0 18px;
+  border-radius: var(--r-m);
+  border: 1.5px solid transparent;
+  font: 700 15px var(--f-titulo);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--mov), color var(--mov), border-color var(--mov), transform var(--mov), box-shadow var(--mov);
+}
+.btn--s {
+  --btn-h: 36px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  gap: 6px;
+  border-radius: var(--r-s);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.btn--primario {
+  background: var(--marca);
+  color: #fff;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--marca) 30%, transparent);
+}
+.btn--primario:hover:not(:disabled) {
+  background: var(--marca-hover);
+}
+.btn--secundario {
+  background: var(--superficie);
+  color: var(--marca);
+  border-color: var(--linea);
+}
+.btn--secundario:hover:not(:disabled) {
+  background: var(--tinte);
+}
+.btn--texto {
+  background: transparent;
+  color: var(--marca);
+  border-color: transparent;
+  padding: 0 10px;
+}
+.btn--texto:hover:not(:disabled) {
+  background: var(--tinte);
+}
+.btn--peligro {
+  background: var(--superficie);
+  color: var(--error);
+  border-color: var(--error);
+}
+.btn--peligro:hover:not(:disabled) {
+  background: var(--error-bg);
+}
+.btn__spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  opacity: 0.85;
+  animation: btnGirar 0.7s linear infinite;
+}
+@keyframes btnGirar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Field (components/ui/Field.tsx) ---- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.campo__etiqueta {
+  font: 700 11px var(--f-titulo);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--marca);
+}
+.campo__control {
+  display: flex;
+  flex-direction: column;
+}
+.campo__ayuda {
+  font-size: 12.5px;
+  color: var(--texto-2);
+}
+.campo__error {
+  font-size: 12.5px;
+  color: var(--error);
+  font-weight: 600;
+}
+/* "fondo --aviso-bg y borde --aviso en el contenedor" (encargo): un marco
+   alrededor del control, no una coordinación de color con lo que haya dentro
+   — así funciona con cualquier hijo (input nativo, Select, FechaInput…). */
+.campo__aviso {
+  font-size: 12.5px;
+  color: var(--aviso);
+  font-weight: 600;
+}
+.campo--dudoso .campo__control {
+  background: var(--aviso-bg);
+  border: 1.5px solid var(--aviso);
+  border-radius: var(--r-m);
+  padding: 3px;
+}
+
+/* Fila rápida de Controles (fase 4): Día + los cuatro controles +
+   Observaciones + botón, en una sola fila que envuelve en pantallas
+   estrechas. Selector sobre el .campo que ya renderiza <Field> (no un
+   wrapper nuevo por campo): cada uno crece/encoge con flex-basis 150px. */
+.controles-fila-rapida {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+.controles-fila-rapida > .campo {
+  flex: 1 1 150px;
+  min-width: 130px;
+}
+
+/* ---- Select (components/ui/Select.tsx): wrapper sobre <select> nativo ---- */
+.select {
+  position: relative;
+  display: block;
+}
+.select__control {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 40px 0 12px;
+  border: 1.5px solid var(--linea);
+  border-radius: var(--r-m);
+  background: color-mix(in srgb, var(--lienzo) 40%, #fff);
+  color: var(--tinta);
+  font: 400 var(--f-control) var(--f-cuerpo);
+  cursor: pointer;
+}
+.select__control:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.select__flecha {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  display: inline-flex;
+  transform: translateY(-50%) rotate(90deg);
+  color: var(--texto-2);
+  pointer-events: none;
+}
+
+/* ---- FechaInput (components/ui/FechaInput.tsx) ---- */
+.fecha-input-envoltorio {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fecha-input {
+  min-height: 44px;
+  width: 100%;
+  padding: 0.55rem 0.85rem;
+  border: 1.5px solid var(--linea);
+  border-radius: var(--r-m);
+  font-size: var(--f-control);
+  font-family: var(--f-cuerpo);
+  background: color-mix(in srgb, var(--lienzo) 40%, #fff);
+  color: var(--tinta);
+  transition: border-color var(--mov), box-shadow var(--mov), background var(--mov);
+}
+.fecha-input-fila--calendario {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.fecha-input__calendario {
+  flex: 0 0 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--linea);
+  border-radius: var(--r-m);
+  background: color-mix(in srgb, var(--lienzo) 40%, #fff);
+  color: var(--marca);
+  cursor: pointer;
+}
+.fecha-input__calendario:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+/* Selector nativo: invisible pero con caja real, para que showPicker() ancle
+   el calendario junto al botón. */
+.fecha-input__nativo {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  opacity: 0;
+  pointer-events: none;
+}
+.fecha-input--error {
+  border-color: var(--error) !important;
+}
+.fecha-input__error {
+  font-size: 12.5px;
+  color: var(--error);
+  font-weight: 600;
+}
+
+/* ---- Tabla (components/ui/Tabla.tsx) ----
+   ≥1300px todas las columnas · 720-1300px oculta prioridad 3 + scroll-x con
+   sombra si queda contenido oculto · <720px fichas apiladas (rehechas aquí,
+   NO reutiliza .tabla-fichas: esa clase da estilo a un <table> con <td
+   data-etiqueta>, y esta Tabla es genérica vía renderCelda + necesita hueco
+   para filaAcciones, que .tabla-fichas no contempla). */
+.tabla-contenedor {
+  position: relative;
+}
+.tabla-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tabla-contenedor--sombra::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--tinta) 12%, transparent));
+  pointer-events: none;
+}
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.tabla th {
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--linea);
+  font: 700 11px var(--f-titulo);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--marca);
+  white-space: nowrap;
+}
+.tabla td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--linea-suave);
+  vertical-align: middle;
+  /* Datos tabulares (fechas, cantidades, lotes…): no partir en dos líneas.
+     También es lo que hace que el modo 720-1300px pueda necesitar scroll de
+     verdad en vez de encoger el texto hasta caber siempre. */
+  white-space: nowrap;
+}
+.tabla tbody tr:hover {
+  background: color-mix(in srgb, var(--tinte) 35%, transparent);
+}
+/* Fila "fuera de rango" (Controles, fase 4), teñida con el token --aviso-bg
+   ya existente. <Tabla> no expone un hook de estilo por fila — no es un bug
+   de components/ui/Tabla.tsx, es una capacidad que nunca tuvo, así que no se
+   toca ese componente para esto — se marca la celda con un
+   data-fila-aviso y :has() sube el tinte hasta la fila entera (modo tabla) o
+   hasta la ficha apilada (modo móvil). Degrada con gracia si el navegador no
+   soporta :has(): el Badge "fuera de rango" de la propia celda ya lo dice. */
+.tabla tr:has([data-fila-aviso]) td {
+  background: var(--aviso-bg);
+}
+.tabla-tarjetas__item:has([data-fila-aviso]) {
+  background: var(--aviso-bg);
+}
+.tabla__td-acciones {
+  text-align: right;
+  white-space: nowrap;
+}
+.tabla__vacio {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--texto-2);
+  font-size: 14px;
+}
+.tabla-tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+.tabla-tarjetas__item {
+  background: var(--superficie);
+  border: 1px solid var(--linea-suave);
+  border-radius: var(--r-l);
+  box-shadow: var(--sombra-1);
+  padding: var(--e-4);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tabla-tarjetas__campo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.tabla-tarjetas__etiqueta {
+  flex-shrink: 0;
+  font: 700 11px var(--f-titulo);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--marca);
+}
+.tabla-tarjetas__valor {
+  min-width: 0;
+  text-align: right;
+}
+.tabla-tarjetas__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--linea-suave);
+}
+
+/* ---- Hoja (components/ui/Hoja.tsx): hoja inferior en móvil, modal en escritorio ---- */
+.hoja-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--velo);
+}
+.hoja-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--superficie);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  box-shadow: var(--sombra-2);
+  overflow-y: auto;
+  animation: slideUp var(--mov-lento) both;
+}
+.hoja-panel__cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: var(--e-4) var(--e-5);
+  background: var(--superficie);
+  border-bottom: 1px solid var(--linea-suave);
+}
+.hoja-panel__titulo {
+  margin: 0;
+  font: 700 20px var(--f-titulo);
+  color: var(--tinta);
+}
+.hoja-panel__acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hoja-panel__cerrar {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  border-radius: var(--r-s);
+  color: var(--texto-2);
+  cursor: pointer;
+}
+.hoja-panel__cerrar:hover {
+  background: var(--tinte);
+  color: var(--marca);
+}
+.hoja-panel__contenido {
+  padding: var(--e-5);
+}
+@media (min-width: 720px) {
+  .hoja-velo {
+    align-items: center;
+    padding: var(--e-4);
+  }
+  .hoja-panel {
+    width: 560px;
+    max-width: calc(100% - 32px);
+    height: auto;
+    max-height: 88vh;
+    border-radius: var(--r-xl);
+    animation: hojaAparecerModal var(--mov) both;
+  }
+}
+@keyframes hojaAparecerModal {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ---- ListaAgrupada (components/ui/ListaAgrupada.tsx): patrón iOS con los
+   radios/bordes de Pedidos. overflow:hidden aquí SÍ es correcto (a diferencia
+   de Card): el bloque es un contenido propio y cerrado (filas de texto), no
+   un contenedor genérico — la primera/última fila necesitan recortarse a las
+   esquinas redondeadas. */
+.lista-agrupada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-5);
+}
+.lista-agrupada__titulo {
+  margin: 0 0 6px var(--e-2);
+  font: 700 11px var(--f-titulo);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto-2);
+}
+.lista-agrupada__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--e-2);
+}
+.lista-agrupada__cabecera .lista-agrupada__titulo {
+  margin: 0;
+}
+.lista-agrupada__extra {
+  margin: 0 0 6px 0;
+  font: 500 12px var(--f-cuerpo);
+  color: var(--texto-3);
+  white-space: nowrap;
+}
+.lista-agrupada__bloque {
+  background: var(--superficie);
+  border: 1px solid var(--linea-suave);
+  border-radius: var(--r-l);
+  overflow: hidden;
+}
+.lista-agrupada__fila {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--e-4);
+  border-bottom: 1px solid var(--linea-suave);
+}
+.lista-agrupada__fila:last-child {
+  border-bottom: none;
+}
+.lista-agrupada__fila--vacia {
+  justify-content: center;
+  color: var(--texto-2);
+  font-size: 14px;
+}
+
+/* ---- Lotes: lista agrupada (pages/lotes/) ----
+   Fila de lote dentro de un .lista-agrupada__fila (que ya da min-height 52px
+   y el padding horizontal). Mismo par de elementos en las dos anchuras:
+   .lote-fila__meta es `display:contents` desde 860px, así sus hijos
+   (__caduca, __recibido) se colocan en sus propias columnas de la rejilla;
+   por debajo de 860px vuelve a ser una fila flex que forma una única línea
+   gris que hace wrap. */
+.lote-fila {
+  display: grid;
+  grid-template-areas:
+    'lote accion'
+    'meta meta';
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  /* La fila ocupa TODO el ancho del bloque (absorbe el padding lateral de
+     .lista-agrupada__fila con margen negativo) en TODAS las variantes, no
+     solo en la abierta: si solo lo hace una, sus columnas arrancan 16px
+     antes que las de las demás y la lista se ve desalineada. */
+  width: calc(100% + var(--e-4) * 2);
+  margin: 0 calc(var(--e-4) * -1);
+  padding: 10px var(--e-4);
+}
+.lote-fila--abierta {
+  background: var(--ok-bg);
+}
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .lote-fila--abierta {
+    background: color-mix(in srgb, var(--ok-bg) 55%, var(--superficie));
+  }
+}
+.lote-fila__lote {
+  grid-area: lote;
+  font: 500 13px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--tinta);
+}
+.lote-fila__meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-size: 13px;
+  color: var(--texto-2);
+}
+/* «Caduca antes de entrar» en la propia fila del lote. En movil es un hijo
+   mas del flex .lote-fila__meta (flex-basis:100% para que ocupe su linea);
+   desde 860px ese contenedor es display:contents, asi que el aviso pasa a ser
+   hijo del grid de 4 columnas y necesita ocuparlas todas o se colaria en una
+   celda implicita y descuadraria la rejilla. */
+.lote-fila__aviso {
+  color: var(--aviso);
+  font-weight: 600;
+  flex-basis: 100%;
+}
+.lote-fila__caduca--error {
+  color: var(--error);
+  font-weight: 600;
+}
+.lote-fila__caduca--aviso {
+  color: var(--aviso);
+  font-weight: 600;
+}
+.lote-fila__caduca--vacio {
+  color: var(--texto-3);
+}
+.lote-fila__accion {
+  grid-area: accion;
+  justify-self: end;
+  /* Desde que la fila lleva DOS controles («Corregir caducidad» + «Marcar
+     apertura» o el chip «Abierto · desde …», que va nowrap) un span suelto
+     los dejaba desbordar la columna de ancho fijo. Con flex + wrap caen a dos
+     líneas limpias en vez de pisar al nº de lote. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.lote-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  font: 600 12px var(--f-cuerpo);
+  white-space: nowrap;
+}
+.lote-chip::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.lote-chip--ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.lote-chip--error {
+  background: var(--error-bg);
+  color: var(--error);
+}
+@media (min-width: 860px) {
+  .lote-fila {
+    grid-template-areas: 'lote caduca recibido accion';
+    /* Anchos fijos en la 1.ª y la última columna: cada fila es su propia
+       rejilla, y con `auto` el lote y el hueco derecho (chip o botón, de
+       distinto ancho) mueven las columnas del medio de una fila a otra. */
+    grid-template-columns: 170px minmax(0, 1fr) minmax(0, 1.3fr) 250px;
+    gap: 12px;
+    min-height: 52px;
+    padding: 8px var(--e-4);
+  }
+  .lote-fila__lote {
+    overflow-wrap: anywhere;
+  }
+  .lote-fila__meta {
+    display: contents;
+  }
+  .lote-fila__caduca {
+    grid-area: caduca;
+  }
+  .lote-fila__recibido {
+    grid-area: recibido;
+  }
+  .lote-fila__aviso {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 859.98px) {
+  /* Marcar apertura: mínimo táctil de 44px también en móvil, aunque el
+     Button use size="s" (36px) para no ocupar de más en escritorio. */
+  .lote-fila__accion .btn--s {
+    --btn-h: 44px;
+    padding: 0 16px;
+  }
+}
+
+/* ---- Vacio (components/ui/Vacio.tsx) ---- */
+.vacio-estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--e-6) var(--e-4);
+  text-align: center;
+  color: var(--texto-2);
+}
+.vacio-estado__icono {
+  margin-bottom: 4px;
+  color: var(--texto-3);
+}
+.vacio-estado__titulo {
+  margin: 0;
+  font: 700 16px var(--f-titulo);
+  color: var(--tinta);
+}
+.vacio-estado__texto {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 14px;
+}
+.vacio-estado__accion {
+  margin-top: var(--e-3);
+}
+
+/* ---- Cabecera (components/ui/Cabecera.tsx) ---- */
+.cabecera-pantalla {
+  margin: 0.5rem 0 1.5rem;
+}
+.cabecera-pantalla__volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  /* min-height 44px (mínimo táctil) sin ensanchar el bloque visualmente: el
+     margin negativo compensa el padding que da esa altura — detectado con
+     medir.js (ver informe de la fase), el enlace medía 16px de área clicable. */
+  min-height: 44px;
+  margin: -14px 0 calc(var(--e-2) - 14px) -4px;
+  padding: 0 4px;
+  color: var(--texto-2);
+  font: 600 13.5px var(--f-cuerpo);
+  text-decoration: none;
+}
+.cabecera-pantalla__volver:hover {
+  color: var(--marca);
+}
+.cabecera-pantalla__volver-icono {
+  display: inline-flex;
+  transform: rotate(180deg);
+}
+.cabecera-pantalla__fila {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--e-4);
+}
+.cabecera-pantalla__titulo {
+  margin: 0;
+  font: 700 var(--t-titulo-size) / var(--t-titulo-lh) var(--f-titulo);
+  letter-spacing: -0.01em;
+  color: var(--tinta);
+}
+.cabecera-pantalla__subtitulo {
+  margin: 4px 0 0;
+  max-width: 70ch;
+  color: var(--texto-2);
+  font-size: 15px;
+}
+/* Una acción ancha (p.ej. SubirFoto con su texto de ayuda) no debe aplastar
+   el título en una columna estrecha: el texto se queda con al menos 360px de
+   base y la acción encoge y se envuelve en vez de desbordar por la derecha
+   (pasaba en Producción — ver informe de esta fase). */
+.cabecera-pantalla__texto {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.cabecera-pantalla__accion {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 719.9px) {
+  .cabecera-pantalla__fila {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  /* En columna, la base de 360px de arriba se aplicaría al ALTO: todas las
+     cabeceras medían ≥360px en móvil con un hueco bajo el subtítulo (22-sep,
+     introducido por el PR #85). Aquí cada parte mide lo que su contenido. */
+  .cabecera-pantalla__texto,
+  .cabecera-pantalla__accion {
+    flex: 0 0 auto;
+  }
+  .cabecera-pantalla__accion > * {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Pantalla de Entradas — rediseño v2 / fase 2 (pages/Recepciones.tsx,
+   pages/recepciones/*, components/LineasPendientes.tsx)
+
+   OJO con lo que NO se toca aquí arriba: .recepciones-layout, .recepcion-
+   detalle y .tabla-fichas siguen usándolas Cierres.tsx y Recetas.tsx (y
+   .tabla-fichas también Historico.tsx) — pantallas fuera del alcance de esta
+   fase. Por eso todo lo nuevo usa nombres propios (entradas-*, ficha-linea,
+   lista-albaranes, pendientes-*) en vez de reescribir esas clases: cambiar su
+   definición habría cambiado esas otras pantallas sin tocar ni una línea de
+   sus ficheros. La única clase que SÍ se sigue reutilizando tal cual, sin
+   modificar su regla, es .recepcion-foto (el límite de max-height:60vh en
+   móvil sigue aplicando igual a la foto nueva).
+   ========================================================================== */
+
+/* ---- Input nativo genérico dentro de un Field (texto/número que no cubre
+   ni Select ni FechaInput: nº de lote, cantidad, unidad, rango de
+   temperatura, los textos de los modales). Mismo lenguaje visual que
+   .fecha-input/.select__control. ---- */
+.input-nativo {
+  min-height: 44px;
+  width: 100%;
+  padding: 0.55rem 0.85rem;
+  border: 1.5px solid var(--linea);
+  border-radius: var(--r-m);
+  font-size: var(--f-control);
+  font-family: var(--f-cuerpo);
+  background: color-mix(in srgb, var(--lienzo) 40%, #fff);
+  color: var(--tinta);
+  transition: border-color var(--mov), box-shadow var(--mov), background var(--mov);
+}
+textarea.input-nativo {
+  min-height: 88px;
+  resize: vertical;
+}
+.input-nativo--corto {
+  width: 7.5rem;
+  min-width: 0;
+}
+
+/* ---- Chip de candidato (sugerencia difusa de ingrediente en LineaAlbaran):
+   pastel redondeado, distinto de un Button — es una sugerencia para elegir
+   con un clic, no una acción. min-height 44px (mínimo táctil de la app,
+   pese a que el texto es pequeño): el original tenía ~24px — se corrige
+   aquí en vez de arrastrarlo, que es justo lo que esta fase viene a
+   arreglar en el resto de la pantalla. ---- */
+.chip-candidato {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--marca);
+  color: var(--marca);
+  background: color-mix(in srgb, var(--marca) 10%, #fff);
+  border-radius: 999px;
+  padding: 6px 12px;
+  min-height: 44px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.chip-candidato em {
+  font-style: normal;
+  color: var(--texto-2);
+}
+
+/* ---- Enlace de texto suelto (p. ej. «¿A qué producto se parece?» en
+   LineasPendientes) — no es un Button, es un enlace discreto en línea. ---- */
+.enlace-sutil {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--marca);
+  font-size: 0.82rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---- ListaAlbaranes (pages/recepciones/ListaAlbaranes.tsx): fila clicable
+   dentro de una fila de ListaAgrupada (que ya da el padding/alto/separador;
+   aquí solo se rellena de borde a borde y se añade el estado activo). ---- */
+.lista-albaranes__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  /* Absorbe el padding de .lista-agrupada__fila por los DOS lados: con
+     `width: 100%` y margen negativo, la fila activa se desplazaba 16px a la
+     izquierda y dejaba 32px sin fondo a la derecha (22-sep; mismo defecto
+     que tuvo .lote-fila). */
+  width: calc(100% + var(--e-4) * 2);
+  min-height: 52px;
+  margin: 0 calc(var(--e-4) * -1);
+  padding: 0 var(--e-4);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--mov);
+}
+.lista-albaranes__fila:hover {
+  background: color-mix(in srgb, var(--tinte) 45%, transparent);
+}
+.lista-albaranes__fila--activa {
+  background: var(--tinte);
+}
+/* Ancla del detalle (useVerEnMovil): deja sitio a la cabecera sticky al
+   llevar el detalle a la vista en móvil. */
+.ancla-detalle {
+  height: 0;
+  scroll-margin-top: calc(var(--banner-h, 0px) + 80px);
+}
+/* En móvil, la tarjeta que contiene el ancla mide al menos una pantalla: el
+   scroll a la vista ocurre al abrir, ANTES de que carguen la foto y las
+   líneas, y con la página aún corta el navegador no puede bajar lo bastante
+   (medido en Producción: el scroll se quedaba en 453px con el ancla a 247px
+   en vez de 80, y la tarjeta crecía luego de 494 a 833px). */
+@media (max-width: 719.9px) {
+  :has(> .ancla-detalle) {
+    min-height: calc(100vh - 80px);
+    min-height: calc(100dvh - 80px);
+  }
+}
+.lista-albaranes__texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.lista-albaranes__texto strong {
+  font-family: var(--f-titulo);
+  color: var(--tinta);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lista-albaranes__fecha {
+  color: var(--texto-2);
+  font-size: 13px;
+}
+
+/* ---- LineaAlbaran (pages/recepciones/LineaAlbaran.tsx): una línea de
+   albarán como ficha, no como fila de tabla. ---- */
+.ficha-linea {
+  background: var(--superficie);
+  border: 1px solid var(--linea-suave);
+  border-radius: var(--r-l);
+  box-shadow: var(--sombra-1);
+  padding: var(--e-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+.ficha-linea--revisar {
+  border-color: var(--aviso);
+  background: color-mix(in srgb, var(--aviso-bg) 45%, var(--superficie));
+}
+.ficha-linea__cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-3);
+}
+.ficha-linea__titulo {
+  margin: 0;
+  font: 700 15px var(--f-titulo);
+  color: var(--tinta);
+}
+.ficha-linea__titulo-input {
+  flex: 1;
+  min-height: 44px;
+  border: 1.5px solid var(--linea);
+  border-radius: var(--r-s);
+  padding: 4px 10px;
+  font: 700 15px var(--f-cuerpo);
+  color: var(--tinta);
+  background: color-mix(in srgb, var(--lienzo) 40%, #fff);
+}
+.ficha-linea__nota {
+  margin: -4px 0 0;
+  font-size: 12.5px;
+  color: var(--texto-2);
+}
+.ficha-linea__sugerencias {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ficha-linea__fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-3);
+}
+.ficha-linea__campo {
+  flex: 1 1 170px;
+  min-width: 140px;
+}
+.ficha-linea__campo--estrecho {
+  flex: 0 1 100px;
+  min-width: 84px;
+}
+/* Ingrediente o subreceta: el nombre es lo que hay que leer entero (medido
+   en el preview: «Harina de trigo sarraceno» necesita 193 px útiles y el
+   campo base daba 166-189). Crece el doble que sus vecinos y no baja de 220. */
+.ficha-linea__campo--ancho {
+  flex: 2 1 260px;
+  min-width: min(220px, 100%);
+}
+
+/* Pantalla ancha (≥1200px, rediseño v2 sep-2026): cada ficha pasa de tarjeta
+   apilada a UNA fila — cabecera compacta a la izquierda, campos en una
+   rejilla horizontal a la derecha. Con flexbox + `order` (no CSS grid): en
+   LineaAlbaran.tsx los campos viven en DOS <div class="ficha-linea__fila">
+   hermanos (envueltos en .ficha-linea__campos) que no se pueden fusionar sin
+   arriesgar el wrap de móvil (prohibido tocarlo) — flexbox los coloca uno
+   junto a otro sin necesitar subgrid. `order` saca la nota/sugerencias
+   (que en DOM van ANTES que los campos) a su propia línea completa DEBAJO,
+   en vez de partir la fila cuando una línea resuelta muestra "→ nombre". */
+@media (min-width: 1200px) {
+  .ficha-linea {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--e-2) var(--e-4);
+    padding: var(--e-3) var(--e-4);
+  }
+  .ficha-linea__cabecera {
+    flex: 0 0 auto;
+    width: clamp(180px, 18vw, 260px);
+    align-self: center;
+    order: 1;
+  }
+  .ficha-linea__campos {
+    order: 2;
+    flex: 1 1 480px;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--e-3);
+    align-items: flex-start;
+  }
+  .ficha-linea__campos .ficha-linea__fila {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+  }
+  .ficha-linea__nota,
+  .ficha-linea__sugerencias {
+    order: 3;
+    flex: 1 1 100%;
+  }
+  .ficha-linea__campo {
+    flex: 2 1 220px;
+    min-width: 180px;
+  }
+  .ficha-linea__campo--estrecho {
+    flex: 0 0 100px;
+    min-width: 90px;
+  }
+  .ficha-linea__campo--media {
+    flex: 0 1 150px;
+    min-width: 120px;
+  }
+  .ficha-linea__campo--ancho {
+    flex: 3 1 260px;
+    min-width: 240px;
+  }
+}
+
+/* Las fichas de línea, en modo fila (≥1200px), dejan de ser tarjetas sueltas
+   con sombra propia y pasan a vivir dentro de UN bloque único con
+   separadores finos — mismo patrón que .lista-agrupada__bloque/__fila. El
+   estado --revisar (fondo de aviso) se conserva: solo se le quita el borde
+   de color, que en una lista de filas queda como una raya suelta. */
+@media (min-width: 1200px) {
+  .lineas-lista,
+  .entradas-lineas {
+    gap: 0;
+    background: var(--superficie);
+    border: 1px solid var(--linea-suave);
+    border-radius: var(--r-l);
+    overflow: hidden;
+  }
+  .lineas-lista .ficha-linea,
+  .entradas-lineas .ficha-linea {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    border-bottom: 1px solid var(--linea-suave);
+  }
+  .lineas-lista .ficha-linea:last-child,
+  .entradas-lineas .ficha-linea:last-child {
+    border-bottom: none;
+  }
+}
+
+/* ---- Layout del detalle de Entradas (pages/Recepciones.tsx) ---- */
+.entradas-detalle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+}
+.entradas-detalle__grid {
+  display: grid;
+  grid-template-columns: 1fr; /* móvil: foto arriba, contenido debajo */
+  gap: var(--e-5);
+  align-items: start;
+}
+@media (min-width: 720px) {
+  .entradas-detalle__grid {
+    grid-template-columns: minmax(240px, 360px) 1fr;
+  }
+}
+@media (min-width: 1400px) {
+  /* Pantalla ancha: la columna de la foto merece más sitio (igual que
+     .recepcion-detalle en Recetas.tsx). */
+  .entradas-detalle__grid {
+    grid-template-columns: minmax(300px, 380px) 1fr;
+  }
+}
+/* Sin foto ni tickets/etiquetas: el detalle no reserva la columna — la nota
+   "Sin foto." queda como aviso breve encima del formulario, no como bloque
+   vacío ocupando media pantalla. */
+.entradas-detalle__grid--sin-foto {
+  grid-template-columns: 1fr;
+}
+.entradas-detalle__foto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+@media (min-width: 720px) {
+  /* Sticky para que la foto no se pierda al bajar por las líneas — el offset
+     despeja la barra superior (.barra, sticky top:var(--banner-h)); su alto
+     real no es una constante del sistema de diseño, así que esto es una
+     aproximación a verificar visualmente, no un valor medido. */
+  .entradas-detalle__foto {
+    position: sticky;
+    top: calc(var(--banner-h, 0px) + 84px);
+  }
+}
+/* Sin foto, la sticky no aporta (es solo una línea de texto): que no se quede
+   "pegada" a la barra mientras se hace scroll por el formulario. */
+.entradas-detalle__grid--sin-foto .entradas-detalle__foto {
+  position: static;
+}
+.entradas-figura {
+  margin: 0;
+}
+.entradas-figura__pie {
+  color: var(--texto-2);
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+/* Se aplica JUNTO a .recepcion-foto (no la sustituye): esa clase compartida
+   con Cierres.tsx/Recetas.tsx solo pone el tope de 60vh en móvil, nunca tuvo
+   ancho/borde/radio — eso vivía en un style inline que el original repetía
+   en cada <img>. Aquí es una clase para no repetirlo. */
+.entradas-foto-img {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--linea);
+}
+
+/* ---- Adjunto (components/ui/Adjunto.tsx): un PDF subido como albarán u hoja,
+   en visor + enlace para abrirlo entero (Safari iPhone solo pinta la 1.ª página). */
+.adjunto-pdf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+}
+.adjunto-pdf__visor {
+  display: block;
+  width: 100%;
+  height: 70vh;
+  min-height: 420px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--superficie);
+}
+.adjunto-pdf__abrir {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 600 14px var(--f-titulo);
+  color: var(--marca);
+}
+@media (max-width: 719.9px) {
+  .adjunto-pdf__visor {
+    height: 55vh;
+    min-height: 320px;
+  }
+}
+.entradas-campos-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e-3) var(--e-4);
+  margin-bottom: var(--e-4);
+}
+.entradas-campos-cabecera__campo {
+  flex: 1 1 260px;
+  min-width: min(250px, 100%);
+}
+.entradas-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: var(--tinta);
+  font-size: 14.5px;
+}
+.entradas-lineas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+.entradas-anadir {
+  margin: var(--e-3) 0 0;
+}
+.entradas-anadir__ayuda {
+  margin-left: 0.6rem;
+  color: var(--texto-2);
+  font-size: 13.5px;
+}
+.entradas-nota-confianza {
+  color: var(--texto-2);
+  font-size: 13.5px;
+  margin: 0.75rem 0;
+}
+
+/* ---- BarraAcciones (pages/recepciones/BarraAcciones.tsx): fija abajo en
+   escritorio Y en móvil. bottom NO es 0 por debajo de 860px: hasta ahí la
+   app enseña su barra de pestañas fija (.pie, ver más abajo — display:none
+   solo a partir de min-width:860px), y bottom:0 habría dejado esta barra
+   tapada detrás de esa otra. Encima de 860px .pie no existe y bottom vuelve
+   a 0 de verdad. ---- */
+.barra-acciones {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--superficie) 96%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--linea-suave);
+  border-radius: var(--r-l);
+  box-shadow: var(--sombra-2);
+}
+@media (max-width: 859.9px) {
+  .barra-acciones {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---- Modal de texto (el «pedir» de Recepciones.tsx, el confirmar-descarte
+   de LineasPendientes.tsx): contenido de una <Hoja>. ---- */
+.pedir-modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+.pedir-modal__casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+.pedir-modal__acciones {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+/* ---- LineasPendientes.tsx: un bloque por día + Tabla de líneas ---- */
+.pendientes-dia {
+  margin-top: 1rem;
+}
+.pendientes-dia__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.pendientes-dia__tabla {
+  margin-top: 0.5rem;
+}
+.pendientes-motivo {
+  color: var(--texto-2);
+  font-style: normal;
+  font-size: 12.5px;
+}
+.pendientes-producto {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 220px;
+}
+.pendientes-pista {
+  font-size: 12.5px;
+  color: var(--texto-2);
+}
+.pendientes-pista__nota {
+  color: var(--texto-3);
+}
+.pendientes-acciones {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.pendientes-motivos-rapidos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* ---- Galería de desarrollo (pages/_Galeria.tsx, solo import.meta.env.DEV) ---- */
+.galeria-fila-muestras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---- Informe: hoja documento (rediseño v2, fase 5) ----
+   Una sola Card de ancho fijo, centrada, con --lienzo visible alrededor.
+   MISMA clase para pantalla e impresión: en pantalla es una tarjeta con
+   sombra dentro de .contenido; en @media print se quita todo lo que no es
+   papel (max-width, sombra, borde, radio) y ocupa el ancho de página — así
+   pantalla e impresión comparten estructura y solo cambia el "marco". */
+.hoja-informe {
+  max-width: 860px;
+  margin: 1.25rem auto 0;
+  background: var(--superficie);
+  border: 1px solid var(--linea-suave);
+  border-radius: var(--r-l);
+  box-shadow: var(--sombra-2);
+  padding: 1.75rem 2rem 2rem;
+}
+.hoja-informe__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-bottom: 2px solid var(--tinta);
+  padding-bottom: 0.9rem;
+  margin-bottom: 1.1rem;
+}
+.hoja-informe__obrador {
+  font-family: var(--f-titulo);
+  font-weight: 700;
+  font-size: 21px;
+  color: var(--tinta);
+  margin: 0;
+}
+.hoja-informe__meta {
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--texto-2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.hoja-informe__seccion {
+  margin: 1.5rem 0;
+  break-inside: avoid;
+}
+.hoja-informe__seccion-titulo {
+  font-family: var(--f-titulo);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--marca);
+  margin: 0 0 0.6rem;
+}
+.produccion-bloque {
+  margin: 0 0 1.1rem;
+  break-inside: avoid;
+}
+.produccion-bloque:last-child {
+  margin-bottom: 0;
+}
+.produccion-bloque__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 14px;
+  margin-bottom: 0.45rem;
+}
+.huecos-lista {
+  background: var(--aviso-bg);
+  border: 1px solid color-mix(in srgb, var(--aviso) 35%, transparent);
+  border-radius: var(--r-m);
+  padding: 0.8rem 1.1rem;
+  color: var(--aviso);
+  font-size: 13.5px;
+}
+.huecos-lista ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.huecos-lista strong {
+  color: var(--tinta);
+}
+
+@media print {
+  .hoja-informe {
+    max-width: none;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+  }
+  .tabla-scroll {
+    overflow-x: visible;
+  }
+  .tabla td,
+  .tabla th {
+    white-space: normal;
+  }
+  .tabla-contenedor--sombra::after {
+    display: none;
+  }
+}
+
+/* ---- Print (informe para el inspector) ---- */
+.solo-imprimir {
+  display: none;
+}
+
+@media print {
+  /* Neutraliza el hueco reservado por el banner (fijado inline en :root) para
+     que no deje una franja en blanco al imprimir el informe del inspector */
+  :root {
+    --banner-h: 0px !important;
+  }
+
+  .no-imprimir,
+  .barra,
+  .pie,
+  .mas-velo,
+  .mas-menu {
+    display: none !important;
+  }
+
+  .solo-imprimir {
+    display: block;
+  }
+
+  /* El bloque impreso nace oculto y aparece al imprimir: su animación de
+     entrada arrancaba en ese instante desde opacity 0 y las tarjetas salían
+     EN BLANCO en el PDF (visto el 21-sep-2026 con Chrome sin interfaz, también
+     en la versión anterior al rediseño). En papel no hay animaciones. */
+  .anim-card {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .contenido {
+    padding: 0;
+    max-width: none;
+  }
+
+  .tit-pantalla,
+  .sub-pantalla {
+    display: none;
+  }
+
+  .glass-print {
+    break-inside: avoid;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    background: #fff !important;
+    border: 1px solid #ccc !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Lectura de la foto en segundo plano (23-sep-2026): el borrador se abre
+   antes de que el modelo acabe. Aviso con punto que late + filas esqueleto
+   donde irán las líneas. Sin animación si la persona la tiene desactivada.
+   ------------------------------------------------------------------ */
+/* Resumen de «caduca antes de entrar» encima de las líneas del albarán
+   (VYNIA-GESTION-PEDIDOS-1J). Mismo molde que .lectura-en-curso pero con los
+   tokens de aviso: es una cosa que mirar, no un error que impida guardar. */
+.aviso-caducidad-entrada {
+  padding: var(--e-3) var(--e-4);
+  margin: 0 0 var(--e-3);
+  border-radius: var(--r-l);
+  background: var(--aviso-bg);
+  border: 1px solid var(--aviso);
+  font-size: 13.5px;
+}
+.lectura-en-curso {
+  display: flex;
+  gap: var(--e-3);
+  align-items: flex-start;
+  padding: var(--e-3) var(--e-4);
+  margin: 0 0 var(--e-3);
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--marca) 8%, var(--superficie, #fff));
+  border: 1px solid color-mix(in srgb, var(--marca) 25%, transparent);
+}
+.lectura-en-curso p {
+  margin: 0.2rem 0 0;
+  color: var(--texto-2, inherit);
+  font-size: 0.9rem;
+}
+.lectura-en-curso__punto {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  margin-top: 0.4rem;
+  border-radius: 50%;
+  background: var(--marca);
+  animation: lecturaLatido 1.2s ease-in-out infinite;
+}
+.lectura-esqueleto {
+  height: 64px;
+  margin: 0 0 var(--e-2);
+  border-radius: var(--r-l);
+  background: linear-gradient(90deg, var(--linea-suave, #eee) 25%, color-mix(in srgb, var(--linea-suave, #eee) 40%, transparent) 50%, var(--linea-suave, #eee) 75%);
+  background-size: 200% 100%;
+  animation: lecturaBrillo 1.4s linear infinite;
+}
+@keyframes lecturaLatido {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+@keyframes lecturaBrillo {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lectura-en-curso__punto,
+  .lectura-esqueleto { animation: none; }
+}

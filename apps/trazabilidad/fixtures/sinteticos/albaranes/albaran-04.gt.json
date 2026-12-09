@@ -1,0 +1,44 @@
+{
+  "schema_version": "albaran.v0",
+  "tipo_documento": "albaran",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "cabecera": {
+    "proveedor": { "valor": "MOLINOS DEL GUADALETE, S.A.", "confianza": 1, "ilegible": false },
+    "fecha": { "valor": "2026-07-02", "confianza": 1, "ilegible": false },
+    "numero_documento": { "valor": "004512", "confianza": 1, "ilegible": false }
+  },
+  "lineas": [
+    {
+      "texto_original": "HARINA TRIGO SARRACENO SACO 25KG   1  SACO  L.260618  30 JUN 27",
+      "producto_texto": { "valor": "HARINA TRIGO SARRACENO SACO 25KG", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 1, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": null, "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L.260618", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2027-06-30", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "HARINA ARROZ INTEGRAL             20  KG    L.260622  15 MAY 27",
+      "producto_texto": { "valor": "HARINA ARROZ INTEGRAL", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 20, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "kg", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L.260622", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2027-05-15", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "ALMIDON DE PATATA                 10  KG    L.260601  28 FEB 28",
+      "producto_texto": { "valor": "ALMIDON DE PATATA", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 10, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "kg", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L.260601", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2028-02-28", "confianza": 1, "ilegible": false }
+    }
+  ],
+  "campos_no_reconocidos": [
+    { "texto": "C.I.F. A-00456780 · CTRA. DE EJEMPLO KM 1 · 11000 CIUDAD MUESTRA (CADIZ) · TLF 600 00 00 03", "zona": "cabecera" },
+    { "texto": "CLIENTE: 00841 OBRADOR DEMO", "zona": "cabecera" },
+    { "texto": "TOTAL BULTOS: 4", "zona": "pie" },
+    { "texto": "MOLIENDA EN LINEA EXCLUSIVA SIN GLUTEN. R.G.S.E.A.A. 20.031177/CA", "zona": "pie" },
+    { "texto": "RECIBI CONFORME: ______________________", "zona": "pie" }
+  ]
+}

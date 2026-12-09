@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Albarán 004587 — Molinos del Guadalete, S.A. (copia deteriorada)</title>
+<style>
+  body { background:#cfcac2; margin:0; padding:24px; }
+  .continuo { width:205mm; min-height:240mm; margin:0 auto; background:#f3eee1; color:#2f2b26;
+              font-family:'Courier New', Courier, monospace; padding:12mm 8mm; box-sizing:border-box;
+              box-shadow:0 2px 8px rgba(0,0,0,.3); position:relative; transform:rotate(0.6deg);
+              background-image:repeating-linear-gradient(#f3eee1 0 8mm, #ebe5d4 8mm 16mm); }
+  .taladros { position:absolute; top:0; bottom:0; width:6mm; }
+  .taladros.iz { left:0; border-right:1px dashed #b5ad9c; }
+  .taladros.de { right:0; border-left:1px dashed #b5ad9c; }
+  .taladros i { display:block; width:3mm; height:3mm; border-radius:50%; background:#cfcac2; margin:9mm auto; }
+  pre { font-size:12.5px; line-height:1.5; margin:0 8mm; white-space:pre; overflow-x:auto;
+        color:rgba(58,53,46,.62); } /* tinta agotada: impresión tenue */
+  /* mancha (café/aceite) sobre la zona de lotes de las líneas centrales */
+  .mancha { position:absolute; top:96mm; right:38mm; width:44mm; height:16mm; border-radius:48% 52% 55% 45%;
+            background:radial-gradient(ellipse at 45% 50%, rgba(92,68,34,.88) 0 55%, rgba(112,86,48,.55) 70%, rgba(130,104,62,.25) 100%);
+            filter:blur(1.3px); pointer-events:none; }
+  .mancha::after { content:""; position:absolute; left:-9mm; top:9mm; width:12mm; height:8mm; border-radius:50%;
+            background:radial-gradient(rgba(92,68,34,.5), rgba(92,68,34,0) 70%); }
+  .lote-oculto { filter:blur(2.5px); }
+</style>
+</head>
+<body>
+<div class="continuo">
+  <div class="taladros iz"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="taladros de"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<pre>
+================================================================
+  MOLINOS DEL GUADALETE, S.A.        C.I.F. A-00456780
+  CTRA. DE EJEMPLO KM 1             TLF 600 00 00 03
+  11000 CIUDAD MUESTRA (CADIZ)
+================================================================
+
+  ALBARAN N. 004587                        FECHA 06-07-26
+  CLIENTE: 00841 OBRADOR DEMO
+
+----------------------------------------------------------------
+ DESCRIPCION                     CANT  UD    LOTE      CADUCIDAD
+----------------------------------------------------------------
+ HARINA TRIGO SARRACENO SACO 25KG   2  SACO  L.260701  05 JUL 27
+ HARINA DE ARROZ BLANCO            25  KG    <span class="lote-oculto">L.2607??</span>  20 ABR 27
+ ALMIDON DE MAIZ                   15  KG    <span class="lote-oculto">L.26????</span>  10 MAR 28
+ PSYLLIUM EN POLVO BOTE 300G        6  UDS   L.260628  30 SEP 27
+----------------------------------------------------------------
+ TOTAL BULTOS: 6
+
+ MOLIENDA EN LINEA EXCLUSIVA SIN GLUTEN. R.G.S.E.A.A. 20.031177/CA
+
+ RECIBI CONFORME: ______________________
+</pre>
+  <div class="mancha"></div>
+</div>
+</body>
+</html>

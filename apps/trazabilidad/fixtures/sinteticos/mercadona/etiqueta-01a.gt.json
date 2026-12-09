@@ -1,0 +1,15 @@
+{
+  "schema_version": "etiqueta-mercadona.v0",
+  "tipo_documento": "etiqueta_mercadona",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "producto_texto": { "valor": "HARINA DE MAÍZ Hacendado · Sin gluten", "confianza": 1.0, "ilegible": false },
+  "numero_lote": { "valor": "L-26140", "confianza": 1.0, "ilegible": false },
+  "caducidad": { "valor": "2027-03-15", "confianza": 1.0, "ilegible": false },
+  "cantidad": { "valor": 500, "confianza": 1.0, "ilegible": false },
+  "unidad": { "valor": "g", "confianza": 1.0, "ilegible": false },
+  "campos_no_reconocidos": [
+    { "texto": "CONSUMIR PREFERENTEMENTE ANTES DE:", "zona": "desconocida" },
+    { "texto": "Fabricado por Harinera Andaluza S.L. para Hacendado. Conservar en lugar fresco y seco. Producto envasado en atmósfera protectora. Este producto no contiene gluten.", "zona": "pie" }
+  ]
+}

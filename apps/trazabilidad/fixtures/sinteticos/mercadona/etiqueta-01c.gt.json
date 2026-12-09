@@ -1,0 +1,15 @@
+{
+  "schema_version": "etiqueta-mercadona.v0",
+  "tipo_documento": "etiqueta_mercadona",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "producto_texto": { "valor": "Chocolate negro 70% cacao Hacendado · especial postres · sin gluten", "confianza": 1.0, "ilegible": false },
+  "numero_lote": { "valor": "L7X24", "confianza": 1.0, "ilegible": false },
+  "caducidad": { "valor": "2027-05-31", "confianza": 1.0, "ilegible": false },
+  "cantidad": { "valor": 200, "confianza": 1.0, "ilegible": false },
+  "unidad": { "valor": "g", "confianza": 1.0, "ilegible": false },
+  "campos_no_reconocidos": [
+    { "texto": "CONSUMIR PREF. ANTES DE FIN DE:", "zona": "desconocida" },
+    { "texto": "Cacao: 70% mínimo. Puede contener trazas de frutos de cáscara y leche. Conservar en lugar fresco y seco, entre 14 °C y 18 °C.", "zona": "pie" }
+  ]
+}

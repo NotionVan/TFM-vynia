@@ -1,0 +1,43 @@
+{
+  "schema_version": "ticket-mercadona.v0",
+  "tipo_documento": "ticket_mercadona",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "cabecera": {
+    "fecha": { "valor": "2026-07-05", "confianza": 1.0, "ilegible": false },
+    "numero_documento": { "valor": "2312-027-091544", "confianza": 1.0, "ilegible": false }
+  },
+  "lineas": [
+    {
+      "texto_original": "1 AZUCAR GLAS    0,95",
+      "producto_texto": { "valor": "AZUCAR GLAS", "confianza": 1.0, "ilegible": false },
+      "cantidad": { "valor": 1, "confianza": 1.0, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1.0, "ilegible": false }
+    },
+    {
+      "texto_original": "1 GASIFICANTE REPOSTERIA    0,75",
+      "producto_texto": { "valor": "GASIFICANTE REPOSTERIA", "confianza": 1.0, "ilegible": false },
+      "cantidad": { "valor": 1, "confianza": 1.0, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1.0, "ilegible": false }
+    },
+    {
+      "texto_original": "1 ALMENDRA MOLIDA    2,75",
+      "producto_texto": { "valor": "ALMENDRA MOLIDA", "confianza": 1.0, "ilegible": false },
+      "cantidad": { "valor": 1, "confianza": 1.0, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1.0, "ilegible": false }
+    },
+    {
+      "texto_original": "1 HUEVO CAMPERO L 12    2,90",
+      "producto_texto": { "valor": "HUEVO CAMPERO L 12", "confianza": 1.0, "ilegible": false },
+      "cantidad": { "valor": 1, "confianza": 1.0, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1.0, "ilegible": false }
+    }
+  ],
+  "campos_no_reconocidos": [
+    { "texto": "MERCADONA S.A. A-46103834 C/ DE LA PRUEBA, 4 11000 CIUDAD DEMO", "zona": "cabecera" },
+    { "texto": "OP: 048113", "zona": "cabecera" },
+    { "texto": "TOTAL (€) 7,35 / EFECTIVO 10,00 / CAMBIO 2,65", "zona": "pie" },
+    { "texto": "IVA 4% BASE 3,56 CUOTA 0,14 / IVA 10% BASE 3,32 CUOTA 0,33", "zona": "pie" },
+    { "texto": "GRACIAS POR SU VISITA", "zona": "pie" }
+  ]
+}

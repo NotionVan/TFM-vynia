@@ -1,0 +1,45 @@
+{
+  "schema_version": "fusion-mercadona.v0",
+  "lineas": [
+    {
+      "linea_idx": 0,
+      "estado": "casada",
+      "asignaciones": [ { "etiqueta_id": "etiqueta-01a", "score": 0.71, "origen": "auto" } ],
+      "motivo_descarte": null
+    },
+    {
+      "linea_idx": 1,
+      "estado": "casada",
+      "asignaciones": [ { "etiqueta_id": "etiqueta-01b", "score": 0.78, "origen": "auto" } ],
+      "motivo_descarte": null
+    },
+    {
+      "linea_idx": 2,
+      "estado": "casada",
+      "asignaciones": [ { "etiqueta_id": "etiqueta-01c", "score": 0.74, "origen": "auto" } ],
+      "motivo_descarte": null
+    },
+    {
+      "linea_idx": 3,
+      "estado": "casada",
+      "asignaciones": [ { "etiqueta_id": "etiqueta-01d", "score": 0.62, "origen": "auto" } ],
+      "motivo_descarte": null
+    },
+    {
+      "linea_idx": 4,
+      "estado": "casada",
+      "asignaciones": [ { "etiqueta_id": "etiqueta-01e", "score": 0.82, "origen": "auto" } ],
+      "motivo_descarte": null
+    },
+    {
+      "linea_idx": 5,
+      "estado": "casada",
+      "asignaciones": [ { "etiqueta_id": "etiqueta-01f", "score": 0.76, "origen": "auto" } ],
+      "motivo_descarte": null
+    }
+  ],
+  "etiquetas_huerfanas": [],
+  "etiquetas_ambiguas": [],
+  "confirmable": true,
+  "motivos_no_confirmable": []
+}

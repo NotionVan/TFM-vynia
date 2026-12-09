@@ -1,0 +1,12 @@
+{
+  "schema_version": "etiqueta-mercadona.v0",
+  "tipo_documento": "etiqueta_mercadona",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "producto_texto": { "valor": "Nata para montar 35% M.G. · Hacendado · UHT", "confianza": 1.0, "ilegible": false },
+  "numero_lote": { "valor": "L 26170 11:32", "confianza": 1.0, "ilegible": false },
+  "caducidad": { "valor": "2026-08-09", "confianza": 1.0, "ilegible": false },
+  "cantidad": { "valor": 200, "confianza": 1.0, "ilegible": false },
+  "unidad": { "valor": "ml", "confianza": 1.0, "ilegible": false },
+  "campos_no_reconocidos": []
+}

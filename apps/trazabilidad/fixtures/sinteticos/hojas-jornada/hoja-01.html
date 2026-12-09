@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Hoja de fin de jornada — 03/07/2026</title>
+<style>
+  @page { size: A4; margin: 0; }
+  body {
+    margin: 0; padding: 0;
+    background: #e8e6e1;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    display: flex; justify-content: center;
+  }
+  .hoja {
+    width: 210mm; min-height: 297mm;
+    background: #fdfdfb;
+    box-shadow: 0 2px 12px rgba(0,0,0,.25);
+    padding: 18mm 16mm;
+    box-sizing: border-box;
+    color: #1a1a1a;
+  }
+  .cabecera {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 3px solid #2f5d3a; padding-bottom: 6mm; margin-bottom: 8mm;
+  }
+  .logo { font-size: 22pt; font-weight: 700; letter-spacing: 2px; color: #2f5d3a; }
+  .logo small { display: block; font-size: 8pt; font-weight: 400; letter-spacing: .5px; color: #555; }
+  .titulo { text-align: right; }
+  .titulo h1 { margin: 0; font-size: 14pt; text-transform: uppercase; letter-spacing: 1px; }
+  .titulo .fecha { font-size: 11pt; margin-top: 2mm; }
+  .titulo .fecha .manuscrito { font-family: "Bradley Hand", "Segoe Script", cursive; font-size: 13pt; color: #1b3a8f; }
+  table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+  th {
+    background: #2f5d3a; color: #fff; text-transform: uppercase;
+    font-size: 9pt; letter-spacing: 1px; padding: 3mm 2mm; text-align: left;
+  }
+  th.num, td.num { text-align: center; width: 30mm; }
+  td { border-bottom: 1px solid #c9c9c2; padding: 3.2mm 2mm; }
+  tr:nth-child(even) td { background: #f4f6f2; }
+  td.num .manuscrito, .manuscrito {
+    font-family: "Bradley Hand", "Segoe Script", cursive;
+    font-size: 13pt; color: #1b3a8f;
+  }
+  .pie {
+    margin-top: 12mm; display: flex; justify-content: space-between;
+    font-size: 9.5pt; color: #444;
+  }
+  .firma { border-top: 1px solid #888; width: 60mm; text-align: center; padding-top: 2mm; }
+  .nota { font-size: 8pt; color: #777; margin-top: 10mm; }
+</style>
+</head>
+<body>
+<div class="hoja">
+  <div class="cabecera">
+    <div class="logo">OBRADOR DEMO<small>Obrador sin gluten</small></div>
+    <div class="titulo">
+      <h1>Hoja de fin de jornada</h1>
+      <div class="fecha">Fecha: <span class="manuscrito">03/07/2026</span></div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th class="num">Nº según pedidos</th>
+        <th class="num">Sobrante</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Bollitos</td><td class="num"><span class="manuscrito">24</span></td><td class="num"><span class="manuscrito">4</span></td></tr>
+      <tr><td>Hogaza de trigo sarraceno</td><td class="num"><span class="manuscrito">6</span></td><td class="num"><span class="manuscrito">1</span></td></tr>
+      <tr><td>Chapatas</td><td class="num"><span class="manuscrito">12</span></td><td class="num"><span class="manuscrito">2</span></td></tr>
+      <tr><td>Brownie de chocolate</td><td class="num"><span class="manuscrito">8</span></td><td class="num"><span class="manuscrito">3</span></td></tr>
+      <tr><td>Tarta de queso</td><td class="num"><span class="manuscrito">2</span></td><td class="num"><span class="manuscrito">1</span></td></tr>
+      <tr><td>Magdalenas</td><td class="num"><span class="manuscrito">18</span></td><td class="num"><span class="manuscrito">6</span></td></tr>
+      <tr><td>Pan de molde</td><td class="num"><span class="manuscrito">5</span></td><td class="num"><span class="manuscrito">2</span></td></tr>
+      <tr><td>Cookies</td><td class="num"><span class="manuscrito">30</span></td><td class="num"><span class="manuscrito">5</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="pie">
+    <div class="firma">Firmado: <span class="manuscrito">Marta</span></div>
+    <div>Turno de cierre — obrador</div>
+  </div>
+  <div class="nota">Plantilla APPCC-PJ-01 · rev. 2 · Rellenar al final de cada jornada antes de limpiar el obrador.</div>
+</div>
+</body>
+</html>

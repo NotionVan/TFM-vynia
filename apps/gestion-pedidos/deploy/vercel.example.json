@@ -1,0 +1,143 @@
+{
+  "functions": {
+    "api/cron/backup-daily.js": {
+      "maxDuration": 300
+    },
+    "api/cron/reconcile-orphans.js": {
+      "maxDuration": 120
+    },
+    "api/cron/telegram-brief.js": {
+      "maxDuration": 300
+    },
+    "api/registros.js": {
+      "maxDuration": 120
+    },
+    "api/telegram-webhook.js": {
+      "maxDuration": 300
+    },
+    "api/**/*.js": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/backup-daily",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/cron/reconcile-orphans",
+      "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/telegram-brief?mode=morning",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/telegram-brief?mode=recordatorio",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/telegram-brief?mode=closing",
+      "schedule": "*/30 10-20 * * *"
+    },
+    {
+      "path": "/api/cron/telegram-brief?mode=dormidos",
+      "schedule": "0 6 1,15 * *"
+    },
+    {
+      "path": "/api/cron/telegram-brief?mode=ceo",
+      "schedule": "30 5 1 * *"
+    },
+    {
+      "path": "/api/cron/warm",
+      "schedule": "*/5 3-20 * * 1-6"
+    }
+  ],
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*\\.(?:png|ico|woff2))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/api/tracking",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://tienda.example.com"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.notion.com https://*.supabase.co wss://*.supabase.co https://*.ingest.de.sentry.io"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(), microphone=(self)"
+        }
+      ]
+    },
+    {
+      "source": "/seguimiento",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self' https://tienda.example.com https://www.vynia.es"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/seguimiento",
+      "destination": "/seguimiento.html"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  }
+}

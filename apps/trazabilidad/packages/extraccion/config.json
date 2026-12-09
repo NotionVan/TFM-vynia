@@ -1,0 +1,26 @@
+{
+  "comentario": "Único módulo de configuración de extracción (T06 §4.4, D6). Compartido por T34/T65/T77/T36. A recalibrar con el corpus de T05 — hasta entonces, valores v0.",
+  "UMBRAL_REVISION_GENERAL": 0.8,
+  "UMBRAL_REVISION_CRITICO": 0.9,
+  "UMBRAL_FUSION_CASADA": 0.5,
+  "MARGEN_FUSION_AMBIGUA": 0.15,
+  "MODELO_POR_DEFECTO": "claude-opus-4-8",
+  "MAX_TOKENS_EXTRACCION": 16000,
+  "REINTENTOS_VALIDACION": 1,
+  "prompt_versions": {
+    "albaran": "prompt-albaran.v1",
+    "ticket_mercadona": "prompt-ticket-mercadona.v1",
+    "etiqueta_mercadona": "prompt-etiqueta-mercadona.v1",
+    "hoja_jornada": "prompt-hoja-jornada.v1",
+    "receta_pdf": "prompt-receta-pdf.v1",
+    "ficha_tecnica": "prompt-ficha-tecnica.v1"
+  },
+  "schema_versions": {
+    "albaran": "albaran.v0",
+    "ticket_mercadona": "ticket-mercadona.v0",
+    "etiqueta_mercadona": "etiqueta-mercadona.v0",
+    "hoja_jornada": "hoja-jornada.v0",
+    "receta_pdf": "receta-pdf.v0",
+    "ficha_tecnica": "ficha-tecnica.v0"
+  }
+}

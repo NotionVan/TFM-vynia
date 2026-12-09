@@ -1,0 +1,43 @@
+{
+  "schema_version": "albaran.v0",
+  "tipo_documento": "albaran",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "cabecera": {
+    "proveedor": { "valor": "COMERCIAL BAHÍA SUR DISTRIBUCIÓN, S.L.", "confianza": 1, "ilegible": false },
+    "fecha": { "valor": "2026-07-04", "confianza": 1, "ilegible": false },
+    "numero_documento": { "valor": "A/26/03118", "confianza": 1, "ilegible": false }
+  },
+  "lineas": [
+    {
+      "texto_original": "HARINA DE TEFF INTEGRAL ECO 1KG  Lot 25/311 · CAD: 20/10/2026  6 UDS",
+      "producto_texto": { "valor": "HARINA DE TEFF INTEGRAL ECO 1KG", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 6, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "25/311", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2026-10-20", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "CHOCOLATE BLANCO 34% S/GLUTEN TABLETA 1KG  L-8842 · CAD: 03/2027  3 UDS",
+      "producto_texto": { "valor": "CHOCOLATE BLANCO 34% S/GLUTEN TABLETA 1KG", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 3, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "ud", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L-8842", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2027-03-31", "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "AZUCAR MORENO CAÑA INTEGRAL  L-8801 · CAD: 12/2027  5 KG",
+      "producto_texto": { "valor": "AZUCAR MORENO CAÑA INTEGRAL", "confianza": 1, "ilegible": false },
+      "cantidad": { "valor": 5, "confianza": 1, "ilegible": false },
+      "unidad": { "valor": "kg", "confianza": 1, "ilegible": false },
+      "numero_lote": { "valor": "L-8801", "confianza": 1, "ilegible": false },
+      "caducidad": { "valor": "2027-12-31", "confianza": 1, "ilegible": false }
+    }
+  ],
+  "campos_no_reconocidos": [
+    { "texto": "Muelle de Ejemplo, Local 9 · 11000 Puerto Muestra (Cádiz) · CIF B-00567891 · Tel. 600 00 00 04", "zona": "cabecera" },
+    { "texto": "CLIENTE: OBRADOR DEMO · RUTA: DEM-02", "zona": "cabecera" },
+    { "texto": "Atendido por: MARIO · IVA incluido en tarifa", "zona": "pie" },
+    { "texto": "Reclamaciones en el momento de la entrega. Gracias por su confianza.", "zona": "pie" }
+  ]
+}

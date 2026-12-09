@@ -1,0 +1,65 @@
+{
+  "schema_version": "hoja-jornada.v0",
+  "tipo_documento": "hoja_jornada",
+  "ilegible": false,
+  "motivo_ilegible": null,
+  "cabecera": {
+    "fecha": { "valor": "2026-07-03", "confianza": 1, "ilegible": false }
+  },
+  "lineas": [
+    {
+      "texto_original": "Bollitos    24    4",
+      "producto_texto": { "valor": "Bollitos", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 24, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 4, "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "Hogaza de trigo sarraceno    6    1",
+      "producto_texto": { "valor": "Hogaza de trigo sarraceno", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 6, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 1, "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "Chapatas    12    2",
+      "producto_texto": { "valor": "Chapatas", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 12, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 2, "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "Brownie de chocolate    8    3",
+      "producto_texto": { "valor": "Brownie de chocolate", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 8, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 3, "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "Tarta de queso    2    1",
+      "producto_texto": { "valor": "Tarta de queso", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 2, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 1, "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "Magdalenas    18    6",
+      "producto_texto": { "valor": "Magdalenas", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 18, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 6, "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "Pan de molde    5    2",
+      "producto_texto": { "valor": "Pan de molde", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 5, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 2, "confianza": 1, "ilegible": false }
+    },
+    {
+      "texto_original": "Cookies    30    5",
+      "producto_texto": { "valor": "Cookies", "confianza": 1, "ilegible": false },
+      "pedidos": { "valor": 30, "confianza": 1, "ilegible": false },
+      "sobrante": { "valor": 5, "confianza": 1, "ilegible": false }
+    }
+  ],
+  "campos_no_reconocidos": [
+    { "texto": "OBRADOR DEMO — Obrador sin gluten", "zona": "cabecera" },
+    { "texto": "Firmado: Marta", "zona": "pie" },
+    { "texto": "Turno de cierre — obrador", "zona": "pie" },
+    { "texto": "Plantilla APPCC-PJ-01 · rev. 2 · Rellenar al final de cada jornada antes de limpiar el obrador.", "zona": "pie" }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.trazabilidad.local/extraccion/ficha-tecnica.v0.json",
+  "title": "Extracción de ficha técnica de proveedor → propuesta de alérgenos (v0, R4)",
+  "description": "El modelo TRANSCRIBE lo que la ficha técnica dice sobre alérgenos y composición de un ingrediente. NO decide nada: la propuesta la confirma siempre una persona antes de escribirse en ingredientes.alergenos (dato sanitario). El catálogo de alérgenos es cerrado — los 14 del Anexo II del Regl. (UE) 1169/2011 — y lo que no encaje con certeza va a `nota_alergenos` como texto, jamás forzado a un valor del enum.",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": "ficha-tecnica.v0" },
+    "tipo_documento": { "const": "ficha_tecnica" },
+    "ilegible": { "type": "boolean" },
+    "motivo_ilegible": { "$ref": "comunes.v0.json#/$defs/motivo_ilegible" },
+    "producto": {
+      "type": "object",
+      "properties": {
+        "nombre": { "$ref": "comunes.v0.json#/$defs/campo_texto" },
+        "marca": { "$ref": "comunes.v0.json#/$defs/campo_texto" },
+        "proveedor": { "$ref": "comunes.v0.json#/$defs/campo_texto" }
+      },
+      "required": ["nombre", "marca", "proveedor"],
+      "additionalProperties": false
+    },
+    "composicion": {
+      "$ref": "comunes.v0.json#/$defs/campo_texto",
+      "description": "Lista de ingredientes tal cual figura en la ficha, sin reordenar ni resumir."
+    },
+    "alergenos_presentes": {
+      "type": "array",
+      "description": "Alérgenos que la ficha declara COMO CONTENIDOS en el producto. Solo los que se afirman explícitamente.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "alergeno": {
+            "enum": [
+              "gluten",
+              "crustaceos",
+              "huevos",
+              "pescado",
+              "cacahuetes",
+              "soja",
+              "leche",
+              "frutos_de_cascara",
+              "apio",
+              "mostaza",
+              "sesamo",
+              "sulfitos",
+              "altramuces",
+              "moluscos"
+            ]
+          },
+          "texto_original": {
+            "type": "string",
+            "minLength": 1,
+            "description": "La frase literal de la ficha que lo declara. Es la justificación ante una inspección."
+          },
+          "confianza": { "$ref": "comunes.v0.json#/$defs/confianza" }
+        },
+        "required": ["alergeno", "texto_original", "confianza"],
+        "additionalProperties": false
+      }
+    },
+    "alergenos_trazas": {
+      "type": "array",
+      "description": "Alérgenos declarados solo como TRAZAS o «puede contener». No son lo mismo que los presentes y no deben mezclarse con ellos.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "alergeno": {
+            "enum": [
+              "gluten",
+              "crustaceos",
+              "huevos",
+              "pescado",
+              "cacahuetes",
+              "soja",
+              "leche",
+              "frutos_de_cascara",
+              "apio",
+              "mostaza",
+              "sesamo",
+              "sulfitos",
+              "altramuces",
+              "moluscos"
+            ]
+          },
+          "texto_original": { "type": "string", "minLength": 1 },
+          "confianza": { "$ref": "comunes.v0.json#/$defs/confianza" }
+        },
+        "required": ["alergeno", "texto_original", "confianza"],
+        "additionalProperties": false
+      }
+    },
+    "declaraciones_sin_mapear": {
+      "type": "array",
+      "description": "Frases sobre alérgenos que NO encajan con certeza en ninguno de los 14 del enum (p. ej. «sin lactosa», «apto para veganos», un alérgeno no comunitario). Se conservan como texto para la nota; nunca se fuerzan a un valor del catálogo.",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "declara_sin_gluten": {
+      "$ref": "comunes.v0.json#/$defs/campo_texto",
+      "description": "Frase literal de la certificación sin gluten si la ficha la incluye («sin gluten», «<20 ppm», sello ELS); null si no figura. Vynia es obrador 100% sin gluten: este dato es crítico."
+    },
+    "campos_no_reconocidos": { "$ref": "comunes.v0.json#/$defs/campos_no_reconocidos" }
+  },
+  "required": [
+    "schema_version",
+    "tipo_documento",
+    "ilegible",
+    "motivo_ilegible",
+    "producto",
+    "composicion",
+    "alergenos_presentes",
+    "alergenos_trazas",
+    "declaraciones_sin_mapear",
+    "declara_sin_gluten",
+    "campos_no_reconocidos"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "ilegible": { "const": true } } },
+      "then": {
+        "properties": {
+          "motivo_ilegible": { "type": "string" },
+          "alergenos_presentes": { "maxItems": 0 },
+          "alergenos_trazas": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "ilegible": { "const": false } } },
+      "then": { "properties": { "motivo_ilegible": { "const": null } } }
+    }
+  ]
+}
