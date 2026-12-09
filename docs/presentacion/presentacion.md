@@ -5,15 +5,15 @@ theme: default
 paginate: true
 size: 16:9
 style: |
-  section { font-family: "Helvetica Neue", Arial, sans-serif; background: #f6f1ea; color: #1b1c39; padding: 56px 70px; }
-  h1 { color: #1b1c39; font-size: 1.9em; }
+  section { font-family: "Helvetica Neue", Arial, sans-serif; background: #f6f1ea; color: #1b1c39; padding: 40px 70px 84px; font-size: 24px; }
+  h1 { color: #1b1c39; font-size: 1.75em; margin-bottom: 0.4em; }
   h2 { color: #4f6867; }
   strong { color: #4f6867; }
   code { background: #e6dccf; }
   table { font-size: 0.78em; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
   .caja { background: #fff; border: 1px solid #d9cdbd; border-radius: 10px; padding: 12px 18px; }
-  footer { color: #7a7a7a; }
+  footer { color: #7a7a7a; font-size: 0.6em; bottom: 24px; }
 footer: "TFM · Máster en Desarrollo con IA · BIG School"
 ---
 
@@ -164,7 +164,7 @@ El humano **decide y valida**; la IA prepara, ejecuta y propone.
 | Tests SQL de RLS e inmutabilidad | Incluidos en el repositorio |
 | Análisis de secretos (`gitleaks`) | **0 hallazgos** |
 
-Además: CI en cada cambio (pruebas, build, `npm audit`), errores a Sentry y copia nocturna de las bases de datos.
+Además: CI en GitHub Actions en cada cambio (pruebas, build, tipos y `npm audit` en pedidos), errores a Sentry y copia nocturna de las bases de datos. En la copia pública, el CI no usa secretos.
 
 ---
 

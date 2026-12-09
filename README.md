@@ -1,5 +1,8 @@
 # TFM — Plataforma de gestión y trazabilidad para un obrador artesano (Vynia)
 
+[![CI · Gestión de pedidos](https://github.com/NotionVan/TFM-vynia/actions/workflows/ci-gestion-pedidos.yml/badge.svg)](https://github.com/NotionVan/TFM-vynia/actions/workflows/ci-gestion-pedidos.yml)
+[![CI · Trazabilidad](https://github.com/NotionVan/TFM-vynia/actions/workflows/ci-trazabilidad.yml/badge.svg)](https://github.com/NotionVan/TFM-vynia/actions/workflows/ci-trazabilidad.yml)
+
 Trabajo de Fin de Máster · BIG School.
 
 Este repositorio reúne las **dos aplicaciones** que sostienen la operativa de un obrador artesano sin gluten (Vynia),
@@ -55,7 +58,7 @@ npm install && npm run dev
 npm test                     # 102 pruebas de la lógica de la web
 ```
 
-No hay secretos en el repositorio: los ficheros `.env.example` solo contienen los nombres de las variables.
+No hay secretos en el repositorio: los ficheros `.env.example` solo contienen marcadores y valores locales de ejemplo, nunca credenciales reales.
 
 ## Estructura del proyecto
 
@@ -131,7 +134,16 @@ extrae, propone y una persona decide.
 
 - **Pedidos**: funciones serverless y frontend en Vercel; configuración de referencia (rutas, crons, cabeceras de seguridad) en `apps/gestion-pedidos/deploy/vercel.example.json`.
 - **Trazabilidad**: Supabase (migraciones y Edge Functions con `supabase functions deploy`) y la web en Vercel; configuración de ejemplo en `apps/trazabilidad/apps/web/deploy/vercel.example.json`.
-- **URL de la demo**: se añadirá aquí cuando esté publicada (encargo de despliegue en curso). No se indica ninguna dirección hasta entonces.
+- **URL de la demo**: se añadirá aquí cuando esté publicada No se indica ninguna dirección hasta entonces.
+
+## Integración continua
+
+Dos workflows de GitHub Actions en `.github/workflows/`, cada uno con filtro de rutas para ejecutarse solo cuando cambia su aplicación:
+
+- `ci-gestion-pedidos.yml`: pruebas (Vitest), build (Vite) y `npm audit`.
+- `ci-trazabilidad.yml`: validación de fixtures y de ficheros generados, `vercel.json`, tipos y pruebas de las Edge Functions (Deno), build y pruebas de la web, y tipos y pruebas de `packages/sync`.
+
+Ningún job usa secretos. Se han quitado de la copia pública los pasos que los necesitaban: despliegues a Vercel, subida de *source maps* a Sentry y cualquier acceso a Supabase remoto. Tampoco se ejecutan en CI los tests SQL de RLS (`supabase db reset`), porque requieren los datos del obrador real; se ejecutan en local con la Supabase CLI.
 
 ## Diapositivas
 
