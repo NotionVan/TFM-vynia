@@ -46,6 +46,7 @@ import { CONFIG, PROMPTS, SCHEMAS } from '../_shared/extraccion.gen.ts'
 import { avisar, conSentry } from '../_shared/sentry.ts'
 import { componerPrompt } from '../_shared/prompt-extraccion.ts'
 import { conCors } from '../_shared/cors.ts'
+import { modoDemo, respuestaDemo } from '../_shared/demo.ts'
 import { sumarUsos, type UsoBruto } from '../_shared/uso.ts'
 
 type Tipo = 'albaran' | 'ticket_mercadona' | 'etiqueta_mercadona' | 'hoja_jornada'
@@ -98,6 +99,10 @@ declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void }
 Deno.serve(conCors(conSentry('extraer-documento', async (req) => {
   const inicioPeticion = Date.now()
   if (req.method !== 'POST') return jsonError('metodo_invalido', 'usa POST', 405)
+
+  // Demo pública: sin clave de IA, aviso claro antes de comprobar credenciales y antes de crear
+  // nada (ver _shared/demo.ts). Así la web de la demo ve el aviso y no un 401.
+  if (modoDemo()) return respuestaDemo('codigo')
 
   const apiKey = req.headers.get('x-trz-api-key')
   const authHeader = req.headers.get('Authorization')

@@ -72,6 +72,9 @@ function mensajeDeError(bruto: string | undefined): string {
     case 'storage_fallida':
     case 'persistencia_fallida':
       return 'No se ha podido guardar la foto. Vuelve a intentarlo; si sigue igual, avisa a Javi.';
+    case 'demo_sin_ia':
+      // Demo pública: la extracción con IA está desactivada (ver supabase/functions/_shared/demo.ts).
+      return bruto!.replace(/^demo_sin_ia:\s*/, '');
     case 'borrador_fallido':
       return bruto!.replace(/^borrador_fallido:\s*/, '').replace(/^[a-z_]+:\s*/, '');
     default:

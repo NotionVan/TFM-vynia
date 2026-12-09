@@ -28,10 +28,10 @@ import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-const FICHERO = 'apps/web/deploy/vercel.example.json';
+// El ejemplo de referencia y el vercel.json real que usa el proyecto de la demo pública
+// (Vercel solo lee `vercel.json` en la raíz del proyecto, así que el ejemplo no basta).
+const FICHEROS = ['apps/web/deploy/vercel.example.json', 'apps/web/vercel.json'];
 const ESQUEMA = 'https://openapi.vercel.sh/vercel.json';
-
-const config = JSON.parse(readFileSync(join(raiz, FICHERO), 'utf8'));
 
 let esquema = null;
 try {
@@ -40,36 +40,40 @@ try {
   esquema = await r.json();
 } catch (e) {
   console.log(
-    `::warning file=${FICHERO}::no se pudo descargar el esquema de Vercel (${e.message}); ` +
+    `::warning file=${FICHEROS[0]}::no se pudo descargar el esquema de Vercel (${e.message}); ` +
       'solo se hace la comprobación estructural de las reglas de headers',
   );
 }
 
-const errores = [];
-if (esquema) {
-  delete esquema.$schema; // ver cabecera: el draft declarado no es el que usa
-  const ajv = new Ajv({ allErrors: true, strict: false, validateSchema: false });
-  const validar = ajv.compile(esquema);
-  if (!validar(config)) {
-    for (const e of validar.errors ?? []) errores.push(`${e.instancePath || '/'} ${e.message}`);
-  }
-} else {
-  // Lo que rompió el 9-ago: una clave desconocida en una regla de `headers`.
-  const PERMITIDAS = ['source', 'headers', 'has', 'missing'];
-  for (const [i, regla] of (config.headers ?? []).entries()) {
-    for (const k of Object.keys(regla)) {
-      if (!PERMITIDAS.includes(k)) {
-        errores.push(`/headers/${i}: clave no permitida «${k}» (solo ${PERMITIDAS.join(' / ')})`);
+let fallos = 0;
+for (const FICHERO of FICHEROS) {
+  const config = JSON.parse(readFileSync(join(raiz, FICHERO), 'utf8'));
+  const errores = [];
+  if (esquema) {
+    delete esquema.$schema; // ver cabecera: el draft declarado no es el que usa
+    const ajv = new Ajv({ allErrors: true, strict: false, validateSchema: false });
+    const validar = ajv.compile(esquema);
+    if (!validar(config)) {
+      for (const e of validar.errors ?? []) errores.push(`${e.instancePath || '/'} ${e.message}`);
+    }
+  } else {
+    // Lo que rompió el 9-ago: una clave desconocida en una regla de `headers`.
+    const PERMITIDAS = ['source', 'headers', 'has', 'missing'];
+    for (const [i, regla] of (config.headers ?? []).entries()) {
+      for (const k of Object.keys(regla)) {
+        if (!PERMITIDAS.includes(k)) {
+          errores.push(`/headers/${i}: clave no permitida «${k}» (solo ${PERMITIDAS.join(' / ')})`);
+        }
       }
     }
   }
-}
 
-if (errores.length > 0) {
-  console.error(`✗ ${FICHERO} NO valida:`);
-  for (const e of errores) console.error(`  · ${e}`);
-  process.exit(1);
+  if (errores.length > 0) {
+    fallos += 1;
+    console.error(`✗ ${FICHERO} NO valida:`);
+    for (const e of errores) console.error(`  · ${e}`);
+  } else console.log(
+    `✓ ${FICHERO} valida${esquema ? ' contra el esquema oficial de Vercel' : ' (comprobación estructural, sin esquema)'}`,
+  );
 }
-console.log(
-  `✓ ${FICHERO} valida${esquema ? ' contra el esquema oficial de Vercel' : ' (comprobación estructural, sin esquema)'}`,
-);
+if (fallos > 0) process.exit(1);

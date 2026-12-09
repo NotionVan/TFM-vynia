@@ -1,0 +1,51 @@
+# Reseteo nocturno de la demo pública de Trazabilidad.
+#
+# Vuelve a cargar `apps/trazabilidad/supabase/seed-demo.sql` en el proyecto de Supabase de la
+# demo: borra lo que el público haya tocado ese día (recepciones, lotes, cierres, recetas…) y
+# deja el obrador «Obrador Demo» como el primer día, con fechas relativas a hoy.
+#
+# ESTÁ APAGADO HASTA QUE EXISTA EL SECRETO `DEMO_DB_URL`: sin él, el job termina en verde sin
+# hacer nada (no falla en rojo ni toca nada). Para encenderlo, ver docs/despliegue-demo.md.
+#
+# Secreto necesario (Settings → Secrets and variables → Actions):
+#   DEMO_DB_URL   cadena de conexión Postgres del proyecto de DEMO, en modo sesión
+#                 (pooler de Supabase, puerto 5432; las runners de GitHub no tienen IPv6, así
+#                 que la conexión directa `db.<ref>.supabase.co` no sirve).
+#
+# El seed se niega a ejecutarse si la base tiene algún obrador que no sea «demo»: aunque se
+# pusiera aquí por error la URL de otro proyecto, no borraría nada.
+name: Demo — reseteo nocturno
+
+on:
+  schedule:
+    - cron: '15 3 * * *'   # 03:15 UTC (04:15/05:15 en España)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-reset
+  cancel-in-progress: false
+
+jobs:
+  resetear:
+    name: Recargar seed-demo.sql
+    runs-on: ubuntu-latest
+    env:
+      DEMO_DB_URL: ${{ secrets.DEMO_DB_URL }}
+    steps:
+      - name: Comprobar que la demo está configurada
+        id: config
+        run: |
+          if [ -z "$DEMO_DB_URL" ]; then
+            echo "::notice::Reseteo apagado: falta el secreto DEMO_DB_URL (ver docs/despliegue-demo.md)."
+            echo "activo=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "activo=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.config.outputs.activo == 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Cargar el seed
+        if: steps.config.outputs.activo == 'true'
+        run: psql "$DEMO_DB_URL" -v ON_ERROR_STOP=1 -q -f apps/trazabilidad/supabase/seed-demo.sql
