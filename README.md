@@ -148,8 +148,9 @@ flowchart LR
 - **Trazabilidad**: web real contra un Supabase propio, sembrado con datos ficticios (`apps/trazabilidad/supabase/seed-demo.sql`);
   las funciones de extracción responden «la extracción con IA está desactivada en la demo». Configuración de ejemplo en `apps/trazabilidad/apps/web/deploy/vercel.example.json`.
 - **Reseteo**: una acción de GitHub recarga el obrador demo cada noche; otra hace un ping semanal para que Supabase no pause el proyecto (ambas apagadas hasta que se definan sus secretos).
-- **URL de la demo**: _pendiente de publicar_ — Pedidos: `—` · Trazabilidad: `—`. No se indica ninguna dirección hasta entonces.
-- **Acceso a la demo de Trazabilidad**: usuario `demo@obrador-demo.example` · contraseña: _pendiente de publicar_.
+- **URL de la demo**: [Pedidos](https://tfm-vynia-pedidos.vercel.app) · [Trazabilidad](https://tfm-vynia-traza.vercel.app).
+- **Acceso a la demo de Trazabilidad**: usuario `demo@obrador-demo.example` · contraseña: `receta-lote-sal-3497`.
+  Los datos son ficticios y se reinician cada noche.
 
 Procedimiento completo, ajustes de cada proyecto de Vercel y secretos: [`docs/despliegue-demo.md`](docs/despliegue-demo.md).
 

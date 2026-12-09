@@ -300,6 +300,16 @@ begin
     jsonb_build_object('producto_id', (select id from public.productos where tenant_id = t and nombre = 'Magdalenas'),
       'texto', 'Magdalenas', 'cantidad', 16, 'cantidad_pedidos', 12, 'sobrante', 4)), 'sistema');
 
+  -- Pedidos de contraste (referencia): lo que el sistema de pedidos contó para los días cerrados
+  perform public.ejecutar_sync(t, 'demo', d0 - 4, d0 - 3, jsonb_build_array(
+    jsonb_build_object('id_externo', 'demo-1', 'fecha', d0 - 4, 'producto_crudo', 'Bollitos', 'cantidad', 24),
+    jsonb_build_object('id_externo', 'demo-2', 'fecha', d0 - 4, 'producto_crudo', 'Hogaza de trigo sarraceno', 'cantidad', 6),
+    jsonb_build_object('id_externo', 'demo-3', 'fecha', d0 - 4, 'producto_crudo', 'Chapatas', 'cantidad', 12),
+    jsonb_build_object('id_externo', 'demo-4', 'fecha', d0 - 3, 'producto_crudo', 'Bollitos', 'cantidad', 18),
+    jsonb_build_object('id_externo', 'demo-5', 'fecha', d0 - 3, 'producto_crudo', 'Magdalenas', 'cantidad', 12),
+    jsonb_build_object('id_externo', 'demo-6', 'fecha', d0 - 3, 'producto_crudo', 'Brownie', 'cantidad', 10)),
+    'manual_web', 'seed-demo');
+
   -- Informe del día −4 FIJADO (snapshot inmutable con hash) ------------------------------
   perform public.fijar_informe(d0 - 4, 'sistema');
 
@@ -312,15 +322,6 @@ begin
       d0 - r.dias, null, 'sistema');
   end loop;
 
-  -- Pedidos de contraste (referencia): lo que el sistema de pedidos contó para los días cerrados
-  perform public.ejecutar_sync(t, 'demo', d0 - 4, d0 - 3, jsonb_build_array(
-    jsonb_build_object('id_externo', 'demo-1', 'fecha', d0 - 4, 'producto_crudo', 'Bollitos', 'cantidad', 24),
-    jsonb_build_object('id_externo', 'demo-2', 'fecha', d0 - 4, 'producto_crudo', 'Hogaza de trigo sarraceno', 'cantidad', 6),
-    jsonb_build_object('id_externo', 'demo-3', 'fecha', d0 - 4, 'producto_crudo', 'Chapatas', 'cantidad', 12),
-    jsonb_build_object('id_externo', 'demo-4', 'fecha', d0 - 3, 'producto_crudo', 'Bollitos', 'cantidad', 18),
-    jsonb_build_object('id_externo', 'demo-5', 'fecha', d0 - 3, 'producto_crudo', 'Magdalenas', 'cantidad', 12),
-    jsonb_build_object('id_externo', 'demo-6', 'fecha', d0 - 3, 'producto_crudo', 'Brownie', 'cantidad', 10)),
-    'manual_web', 'seed-demo');
   -- Borradores de extracción ya «leídos» (precargados desde fixtures/demo; en la demo no hay IA) ----
   -- Se ven en Recepciones (cola de revisión) y en Cierres, listos para revisar y confirmar a mano.
   -- Albarán 1: ingredientes que no están en el catálogo → la cola enseña las líneas por resolver.
