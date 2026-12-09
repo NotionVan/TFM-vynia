@@ -20,6 +20,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { CONFIG, SCHEMAS } from '../_shared/extraccion.gen.ts'
 import { conSentry } from '../_shared/sentry.ts'
 import { conCors } from '../_shared/cors.ts'
+import { modoDemo, respuestaDemo } from '../_shared/demo.ts'
 import { sumarUsos, type UsoBruto } from '../_shared/uso.ts'
 import { componerPrompt } from '../_shared/prompt-extraccion.ts'
 
@@ -53,6 +54,9 @@ Deno.serve(conCors(conSentry('extraer-receta', async (req) => {
     return jsonError('body_invalido: el body no es JSON')
   }
   if (!body.pdf_base64) return jsonError('sin_pdf: falta pdf_base64 (bytes del PDF en base64)')
+
+  // Demo pública: sin clave de IA, aviso claro antes de crear nada (ver _shared/demo.ts).
+  if (modoDemo()) return respuestaDemo('ok_false')
 
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,

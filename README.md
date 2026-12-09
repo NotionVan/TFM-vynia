@@ -63,7 +63,26 @@ extrae, propone y una persona decide.
 
 ## Despliegue
 
-Pendiente.
+La demo pública se compone de dos webs en Vercel y un proyecto de Supabase, todo en plan gratuito y **sin IA de pago**:
+
+```mermaid
+flowchart LR
+  T["Navegador"] --> P["Vercel · Gestión de pedidos<br/>modo demo, datos en memoria"]
+  T --> W["Vercel · Trazabilidad (web)"]
+  W --> S[("Supabase · Postgres + Auth<br/>obrador «Obrador Demo» ficticio")]
+  W --> F["Edge Functions de extracción<br/>(IA desactivada en la demo)"]
+  G["GitHub Actions"] -- "reseteo nocturno + ping" --> S
+```
+
+- **Pedidos**: `VITE_DEMO=true` salta el login y usa datos de ejemplo en memoria; no hay Notion ni backend detrás.
+  Configuración de referencia de la versión completa (rutas, crons, cabeceras) en `apps/gestion-pedidos/deploy/vercel.example.json`.
+- **Trazabilidad**: web real contra un Supabase propio, sembrado con datos ficticios (`apps/trazabilidad/supabase/seed-demo.sql`);
+  las funciones de extracción responden «la extracción con IA está desactivada en la demo». Configuración de ejemplo en `apps/trazabilidad/apps/web/deploy/vercel.example.json`.
+- **Reseteo**: una acción de GitHub recarga el obrador demo cada noche; otra hace un ping semanal para que Supabase no pause el proyecto (ambas apagadas hasta que se definan sus secretos).
+- **URL de la demo**: _pendiente de publicar_ — Pedidos: `—` · Trazabilidad: `—`. No se indica ninguna dirección hasta entonces.
+- **Acceso a la demo de Trazabilidad**: usuario `demo@obrador-demo.example` · contraseña: _pendiente de publicar_.
+
+Procedimiento completo, ajustes de cada proyecto de Vercel y secretos: [`docs/despliegue-demo.md`](docs/despliegue-demo.md).
 
 ## Diapositivas
 

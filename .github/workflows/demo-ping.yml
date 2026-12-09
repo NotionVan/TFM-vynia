@@ -1,0 +1,49 @@
+# Ping semanal anti-pausa de la demo pública.
+#
+# El plan gratuito de Supabase PAUSA los proyectos sin actividad durante una semana, y una demo
+# pausada es una demo caída el día de la defensa. Este ping hace una petición a la raíz de la API REST
+# (no a una tabla: el rol anónimo no tiene permisos sobre ellas) del proyecto de demo una vez por semana (y la comprobación de que las dos webs responden). El
+# reseteo nocturno (demo-reset.yml) ya es actividad, pero este ping existe por si ese está apagado.
+#
+# ESTÁ APAGADO HASTA QUE EXISTAN LOS SECRETOS: sin ellos termina en verde sin hacer nada.
+#
+# Secretos (Settings → Secrets and variables → Actions); ninguno de los tres es sensible,
+# pero se guardan como secretos para no publicar las URLs de la demo antes de tiempo:
+#   DEMO_SUPABASE_URL      https://<ref>.supabase.co
+#   DEMO_SUPABASE_ANON_KEY clave publicable (anon) del proyecto de demo
+#   DEMO_WEB_URLS          (opcional) URLs de las dos webs separadas por espacio
+name: Demo — ping semanal
+
+on:
+  schedule:
+    - cron: '30 7 * * 1'   # lunes 07:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Mantener viva la demo
+    runs-on: ubuntu-latest
+    env:
+      DEMO_SUPABASE_URL: ${{ secrets.DEMO_SUPABASE_URL }}
+      DEMO_SUPABASE_ANON_KEY: ${{ secrets.DEMO_SUPABASE_ANON_KEY }}
+      DEMO_WEB_URLS: ${{ secrets.DEMO_WEB_URLS }}
+    steps:
+      - name: Ping
+        run: |
+          if [ -z "$DEMO_SUPABASE_URL" ] || [ -z "$DEMO_SUPABASE_ANON_KEY" ]; then
+            echo "::notice::Ping apagado: faltan DEMO_SUPABASE_URL y/o DEMO_SUPABASE_ANON_KEY (ver docs/despliegue-demo.md)."
+            exit 0
+          fi
+          codigo=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
+            "${DEMO_SUPABASE_URL%/}/rest/v1/" \
+            -H "apikey: $DEMO_SUPABASE_ANON_KEY" -H "Authorization: Bearer $DEMO_SUPABASE_ANON_KEY")
+          echo "Supabase REST: HTTP $codigo"
+          [ "$codigo" = 200 ] || { echo "::error::El proyecto de Supabase de la demo no responde (HTTP $codigo): ¿está pausado? Restáuralo desde el panel."; exit 1; }
+          for url in $DEMO_WEB_URLS; do
+            c=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$url" || true)
+            echo "$url: HTTP $c"
+            [ "$c" = 200 ] || echo "::warning::$url respondió HTTP $c"
+          done

@@ -18,6 +18,7 @@ import HelpOverlay from "./components/HelpOverlay.jsx";
 import HorarioEditor from "./components/HorarioEditor.jsx";
 import { loadHorarioLocal, loadHorario as loadHorarioAsync } from "./utils/horario.js";
 import { marcarPerf } from "./lib/perf.js";
+import { MODO_DEMO } from "./lib/demo.js";
 import useRetardo from "./hooks/useRetardo.js";
 import AppSkeleton from "./components/AppSkeleton.jsx";
 import TabPedidos from "./components/TabPedidos.jsx";
@@ -72,6 +73,8 @@ const FECHA_BUILD_LARGA = new Date(__APP_BUILD_DATE__).toLocaleDateString("es-ES
 //  AUTH GATE — wraps the app and enforces login
 // ═══════════════════════════════════════════════════════════
 export default function VyniaApp() {
+  // Demo pública (VITE_DEMO=true): sin login ni sesión; ver src/lib/demo.js.
+  if (MODO_DEMO) return <VyniaAppInner />;
   return (
     <AuthProvider>
       <AuthGate />
@@ -145,7 +148,7 @@ function VyniaAppInner() {
   // ─── STATE ───
   const [tab, setTab] = useState("pedidos");   // pedidos | nuevo | produccion
   const [toast, setToast] = useState(null);     // { type: "ok"|"err", msg }
-  const [apiMode, setApiMode] = useState("live"); // demo | live
+  const [apiMode, setApiMode] = useState(MODO_DEMO ? "demo" : "live"); // demo | live
   const [showChangelog, setShowChangelog] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
@@ -506,7 +509,7 @@ function VyniaAppInner() {
                   </button>
                 ))}
                 <div style={{ height: 1, background: "#A2C2D0", opacity: 0.3, margin: "4px 8px" }} />
-                <button onClick={() => { setShowMenu(false); setApiMode(m => m === "demo" ? "live" : "demo"); }} style={{
+                {!MODO_DEMO && <button onClick={() => { setShowMenu(false); setApiMode(m => m === "demo" ? "live" : "demo"); }} style={{
                   width: "100%", display: "flex", alignItems: "center", gap: 10,
                   padding: "10px 12px", border: "none", background: "transparent",
                   cursor: "pointer", borderRadius: 8, fontSize: 13, fontWeight: 500,
@@ -523,7 +526,7 @@ function VyniaAppInner() {
                   <span style={{ letterSpacing: "0.04em", textTransform: "uppercase", fontSize: 11, fontWeight: 600 }}>
                     {apiMode === "live" ? "LIVE" : "DEMO"}
                   </span>
-                </button>
+                </button>}
               </div>
             )}
           </div>

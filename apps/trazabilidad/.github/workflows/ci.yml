@@ -60,8 +60,8 @@ jobs:
       # no es suyo. Queda apuntado.
       - name: Tipos de las funciones de extracción y de avisos
         run: deno check supabase/functions/extraer-documento/index.ts supabase/functions/extraer-receta/index.ts supabase/functions/extraer-ficha/index.ts supabase/functions/avisar-correccion/index.ts supabase/functions/avisar-correccion/logica.ts
-      - name: Tests de _shared (uso de tokens)
-        run: deno test supabase/functions/_shared/uso.test.ts supabase/functions/_shared/cors.test.ts
+      - name: Tests de _shared (uso de tokens, CORS, modo demo)
+        run: deno test supabase/functions/_shared/uso.test.ts supabase/functions/_shared/cors.test.ts supabase/functions/_shared/demo.test.ts
       # `deno check` solo dice que los tipos cuadran. Esto prueba las DECISIONES
       # del barrido de avisos (qué para el canal, qué cuenta como enviado), que
       # es lo que la revisión de Rosi echó en falta sobre este PR.

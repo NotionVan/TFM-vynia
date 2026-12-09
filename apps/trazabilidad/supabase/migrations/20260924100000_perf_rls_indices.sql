@@ -62,11 +62,21 @@ alter policy fotos_insert_tenant on storage.objects
     and split_part(name, '/', 1) = (select public.current_tenant_id())::text
   );
 
-alter policy historico_select_tenant on storage.objects
-  using (
-    bucket_id = 'historico'
-    and split_part(name, '/', 1) = (select public.current_tenant_id())::text
-  );
+-- La política `historico_select_tenant` pertenece al módulo del histórico de otro sistema, que no
+-- se publica en esta copia: en un proyecto nuevo no existe y el ALTER fallaba, parando todas las
+-- migraciones siguientes. Se aplica solo si existe (en el obrador real sigue aplicándose igual).
+do $$
+begin
+  if exists (select 1 from pg_policies
+              where schemaname = 'storage' and tablename = 'objects'
+                and policyname = 'historico_select_tenant') then
+    alter policy historico_select_tenant on storage.objects
+      using (
+        bucket_id = 'historico'
+        and split_part(name, '/', 1) = (select public.current_tenant_id())::text
+      );
+  end if;
+end $$;
 
 -- ---------- B) Índices en FKs de tablas que crecen ----------
 create index if not exists pedidos_ref_producto_id_idx on public.pedidos_ref (producto_id);

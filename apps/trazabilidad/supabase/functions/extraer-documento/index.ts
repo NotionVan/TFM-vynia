@@ -46,6 +46,7 @@ import { CONFIG, PROMPTS, SCHEMAS } from '../_shared/extraccion.gen.ts'
 import { avisar, conSentry } from '../_shared/sentry.ts'
 import { componerPrompt } from '../_shared/prompt-extraccion.ts'
 import { conCors } from '../_shared/cors.ts'
+import { modoDemo, respuestaDemo } from '../_shared/demo.ts'
 import { sumarUsos, type UsoBruto } from '../_shared/uso.ts'
 
 type Tipo = 'albaran' | 'ticket_mercadona' | 'etiqueta_mercadona' | 'hoja_jornada'
@@ -134,6 +135,9 @@ Deno.serve(conCors(conSentry('extraer-documento', async (req) => {
   const mediaType = body.media_type ?? 'image/jpeg'
   const ext = EXT_POR_MEDIA[mediaType]
   if (!ext) return jsonError('media_type_invalido', `media_type no soportado: ${mediaType}`)
+
+  // Demo pública: sin clave de IA, aviso claro antes de crear nada (ver _shared/demo.ts).
+  if (modoDemo()) return respuestaDemo('codigo')
 
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,
