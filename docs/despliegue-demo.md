@@ -65,7 +65,13 @@ Supabase (organización con hueco para un proyecto gratuito más), [Supabase CLI
    (La migración `20260924100000` solo altera la política del histórico de otro sistema *si existe*: en un proyecto
    nuevo no existe y se salta. Sin ese ajuste las migraciones se paraban ahí.)
 3. En el panel → **Authentication → Providers → Email**: desactivar *Allow new users to sign up* (nadie debe poder
-   registrarse; el único usuario lo crea el paso 4).
+   registrarse; el único usuario lo crea el paso 4). En **Authentication → URL Configuration** dejar:
+   `Site URL` = `https://tfm-vynia-traza.vercel.app`, y en *Redirect URLs* las dos webs de producción, con y sin `/**`:
+   `https://tfm-vynia-traza.vercel.app`, `https://tfm-vynia-traza.vercel.app/**`, `https://tfm-vynia-pedidos.vercel.app`
+   y `https://tfm-vynia-pedidos.vercel.app/**` (Pedidos no usa el login, pero se deja por si acaso). Lo mismo se puede
+   hacer con la CLI: `supabase config push` con un `config.toml` que solo declare `[auth] site_url = ...` y
+   `additional_redirect_urls = [...]` (más `[auth.email] enabled = true`, para no apagar el proveedor de correo al
+   desactivar el registro).
 4. Crear el usuario demo (la contraseña la eliges tú y la publicas en el README; no vive en el repositorio):
 
    ```bash
@@ -113,6 +119,11 @@ Crear dos proyectos importando el mismo repositorio de GitHub. Plan *Hobby*; sin
 
 No lleva ninguna otra variable. El directorio `api/` se despliega como funciones, pero sin secretos todas responden con
 error y la interfaz en modo demo no las llama nunca (hay un test que lo comprueba).
+
+**Plan Hobby y `api/`:** `apps/gestion-pedidos/api` contiene 33 funciones y Hobby admite como máximo 12 funciones
+serverless por despliegue (`No more than 12 Serverless Functions can be added to a Deployment on the Hobby plan`).
+Hay que excluirlo con el `.vercelignore` de la raíz del repositorio, que contiene `apps/gestion-pedidos/api` y se aplica
+tanto al desplegar con la CLI (`vercel deploy --prod`) como desde Git. En la demo solo se necesita el frontend.
 
 **B. Trazabilidad (web)** — nombre sugerido `tfm-vynia-traza`
 
