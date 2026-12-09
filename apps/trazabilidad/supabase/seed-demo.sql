@@ -154,12 +154,21 @@ begin
       ('ingrediente', 'MANTEQUILLA SIN LACTOSA BLOQUE 1KG', 'Mantequilla sin lactosa'),
       ('ingrediente', 'NATA PARA MONTAR 35% MG BRIK 1L', 'Nata para montar 35% MG'),
       ('ingrediente', 'QUESO CREMA CUBO 2KG', 'Queso crema'),
-      ('ingrediente', 'HARINA TRIGO SARRACENO SACO 25KG', 'Harina de trigo sarraceno')
+      ('ingrediente', 'HARINA TRIGO SARRACENO SACO 25KG', 'Harina de trigo sarraceno'),
+      -- Nombres tal cual llegan del sistema de pedidos → producto del catálogo (los lee reprocesar_pendientes)
+      ('producto', 'Bollitos', 'Bollitos'),
+      ('producto', 'Hogaza de trigo sarraceno', 'Hogaza de trigo sarraceno'),
+      ('producto', 'Chapatas', 'Chapatas'),
+      ('producto', 'Magdalenas', 'Magdalenas'),
+      ('producto', 'Brownie', 'Brownie de chocolate')
     ) as v(tipo, texto, nombre)
   loop
     if r.tipo = 'proveedor' then
       select id into rid from public.proveedores where tenant_id = t and nombre = r.nombre;
       perform public.confirmar_alias('proveedor', r.texto, rid, 'sistema');
+    elsif r.tipo = 'producto' then
+      select id into rid from public.productos where tenant_id = t and nombre = r.nombre;
+      perform public.confirmar_alias('producto', r.texto, rid, 'sistema');
     else
       select id into rid from public.ingredientes where tenant_id = t and nombre = r.nombre;
       perform public.confirmar_alias('ingrediente', r.texto, rid, 'sistema');
@@ -271,6 +280,18 @@ begin
     perform set_config('app.rpc', '', true);
   end loop;
 
+  -- Pedidos de contraste (referencia): lo que el sistema de pedidos contó para los días cerrados
+  perform public.ejecutar_sync(t, 'demo', d0 - 4, d0 - 3, jsonb_build_array(
+    jsonb_build_object('id_externo', 'demo-1', 'fecha', d0 - 4, 'producto_crudo', 'Bollitos', 'cantidad', 24),
+    jsonb_build_object('id_externo', 'demo-2', 'fecha', d0 - 4, 'producto_crudo', 'Hogaza de trigo sarraceno', 'cantidad', 6),
+    jsonb_build_object('id_externo', 'demo-3', 'fecha', d0 - 4, 'producto_crudo', 'Chapatas', 'cantidad', 12),
+    jsonb_build_object('id_externo', 'demo-4', 'fecha', d0 - 3, 'producto_crudo', 'Bollitos', 'cantidad', 18),
+    jsonb_build_object('id_externo', 'demo-5', 'fecha', d0 - 3, 'producto_crudo', 'Magdalenas', 'cantidad', 12),
+    jsonb_build_object('id_externo', 'demo-6', 'fecha', d0 - 3, 'producto_crudo', 'Brownie', 'cantidad', 10)),
+    'manual_web', 'seed-demo');
+  -- Identifica los pedidos con los alias de producto aprendidos arriba (misma RPC que usa el sync).
+  perform public.reprocesar_pendientes(t, 'demo');
+
   -- Cierres de día CONFIRMADOS (hace 4 y 3 días) y el del día siguiente sin cerrar ----------
   -- Día −4: solo productos con receta (informe limpio, queda FIJADO). Día −3: incluye Magdalenas,
   -- que no tienen receta asignada → el informe enseña el hueco «sin receta».
@@ -299,16 +320,6 @@ begin
       'texto', 'Brownie', 'cantidad', 10, 'cantidad_pedidos', 10, 'sobrante', 0),
     jsonb_build_object('producto_id', (select id from public.productos where tenant_id = t and nombre = 'Magdalenas'),
       'texto', 'Magdalenas', 'cantidad', 16, 'cantidad_pedidos', 12, 'sobrante', 4)), 'sistema');
-
-  -- Pedidos de contraste (referencia): lo que el sistema de pedidos contó para los días cerrados
-  perform public.ejecutar_sync(t, 'demo', d0 - 4, d0 - 3, jsonb_build_array(
-    jsonb_build_object('id_externo', 'demo-1', 'fecha', d0 - 4, 'producto_crudo', 'Bollitos', 'cantidad', 24),
-    jsonb_build_object('id_externo', 'demo-2', 'fecha', d0 - 4, 'producto_crudo', 'Hogaza de trigo sarraceno', 'cantidad', 6),
-    jsonb_build_object('id_externo', 'demo-3', 'fecha', d0 - 4, 'producto_crudo', 'Chapatas', 'cantidad', 12),
-    jsonb_build_object('id_externo', 'demo-4', 'fecha', d0 - 3, 'producto_crudo', 'Bollitos', 'cantidad', 18),
-    jsonb_build_object('id_externo', 'demo-5', 'fecha', d0 - 3, 'producto_crudo', 'Magdalenas', 'cantidad', 12),
-    jsonb_build_object('id_externo', 'demo-6', 'fecha', d0 - 3, 'producto_crudo', 'Brownie', 'cantidad', 10)),
-    'manual_web', 'seed-demo');
 
   -- Informe del día −4 FIJADO (snapshot inmutable con hash) ------------------------------
   perform public.fijar_informe(d0 - 4, 'sistema');
