@@ -1,5 +1,8 @@
 # TFM — Plataforma de gestión y trazabilidad para un obrador artesano (Vynia)
 
+[![CI · Gestión de pedidos](https://github.com/NotionVan/TFM-vynia/actions/workflows/ci-gestion-pedidos.yml/badge.svg)](https://github.com/NotionVan/TFM-vynia/actions/workflows/ci-gestion-pedidos.yml)
+[![CI · Trazabilidad](https://github.com/NotionVan/TFM-vynia/actions/workflows/ci-trazabilidad.yml/badge.svg)](https://github.com/NotionVan/TFM-vynia/actions/workflows/ci-trazabilidad.yml)
+
 Trabajo de Fin de Máster · BIG School.
 
 Este repositorio reúne las **dos aplicaciones** que sostienen la operativa de un obrador artesano sin gluten (Vynia),
@@ -25,24 +28,90 @@ y el cuaderno de trazabilidad que exige sanidad. Los tres se llevaban a mano o e
 - **Backend**: funciones serverless de Vercel (pedidos) y Edge Functions de Supabase en Deno (trazabilidad).
 - **Datos**: Notion como base de datos operativa (pedidos) y Postgres/Supabase con RLS multi-tenant (trazabilidad).
 - **IA**: Claude (Anthropic) para extracción con visión de documentos y para el lenguaje natural del bot; Groq Whisper para voz.
-- **Calidad**: Vitest + Testing Library (≈1.660 pruebas en pedidos), `node:test` (102 en la web de trazabilidad), tests SQL de RLS e inmutabilidad, CI en GitHub Actions, Sentry.
+- **Calidad**: Vitest + Testing Library (1.664 pruebas en pedidos), `node:test` (102 en la web de trazabilidad y 6 en el adaptador de sincronización), tests SQL de RLS e inmutabilidad, CI en GitHub Actions, Sentry.
 
 ## Instalación y ejecución
 
-Cada aplicación se instala y ejecuta por separado; las instrucciones y las variables de entorno están en su README:
+Requisitos generales: Node 22. Para trazabilidad además Deno 2, la [Supabase CLI](https://supabase.com/docs/guides/local-development) y Docker.
+Cada aplicación se instala y ejecuta por separado; sus variables de entorno están comentadas en su `.env.example`.
 
-- [Gestión de pedidos](apps/gestion-pedidos/README.md): `npm install`, `.env.example` → `.env.local`, `npm run dev`, `npm test`.
-- [Trazabilidad](apps/trazabilidad/README.md): `supabase start`, `supabase db reset`, `apps/web` → `npm run dev`.
+**Gestión de pedidos** (detalle en su [README](apps/gestion-pedidos/README.md)):
 
-No hay secretos en el repositorio: los ficheros `.env.example` solo contienen los nombres de las variables.
+```bash
+cd apps/gestion-pedidos
+npm install
+cp .env.example .env.local   # rellena los valores
+npm run dev                  # frontend en modo demo, sin API
+npm test                     # 1.664 pruebas
+```
+
+**Trazabilidad** (detalle en su [README](apps/trazabilidad/README.md)):
+
+```bash
+cd apps/trazabilidad
+cp .env.example .env
+supabase start               # stack local (Docker)
+supabase db reset            # aplica las migraciones
+cd apps/web
+cp .env.example .env.local   # VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY
+npm install && npm run dev
+npm test                     # 102 pruebas de la lógica de la web
+```
+
+No hay secretos en el repositorio: los ficheros `.env.example` solo contienen marcadores y valores locales de ejemplo, nunca credenciales reales.
 
 ## Estructura del proyecto
 
 ```
 apps/
-  gestion-pedidos/   React + funciones serverless + bot de Telegram
-  trazabilidad/      Supabase (migraciones, RLS, Edge Functions) + web de gestión
+  gestion-pedidos/        React + funciones serverless + bot de Telegram
+    api/                  funciones serverless (pedidos, clientes, registros, producción, seguimiento, webhook del bot)
+    api/cron/             tareas programadas: copia nocturna, resumen matinal, reconciliación, calentamiento
+    src/                  frontend: components/, hooks/, context/, utils/ (lógica pura), styles/
+    public/               seguimiento público (HTML sin framework), logos y fuentes
+    supabase/             migración del canal de preguntas del bot
+    __tests__/            pruebas (Vitest + Testing Library)
+    deploy/               configuración de despliegue de ejemplo
+  trazabilidad/           Supabase + web de gestión
+    supabase/migrations/  esquema multi-tenant con RLS (51 migraciones)
+    supabase/functions/   Edge Functions (Deno): extraer-documento, extraer-receta, extraer-ficha, informe-dia, sync-pedidos…
+    supabase/tests/       tests SQL de RLS e inmutabilidad
+    apps/web/             web de gestión en React + TypeScript (src/pages: recepciones, recetas, lotes, cierres, informes…)
+    packages/extraccion/  esquemas y prompts de extracción con IA
+    packages/sync/        adaptador que lee la producción de los pedidos
+    packages/types/       tipos compartidos
+    fixtures/             documentos sintéticos para probar la extracción
+    docs/                 especificación, esquema y contratos entre piezas
+docs/
+  presentacion/           diapositivas del TFM (Marp: .md, .pdf y .html)
 ```
+
+## Arquitectura
+
+Las dos aplicaciones son independientes (cada una se despliega y se prueba por separado) y se comunican por contratos
+explícitos: el bot de pedidos es **cliente** de la API de trazabilidad con su propia clave (nunca con la clave de
+servicio), y la trazabilidad lee los pedidos a través de un puerto `ProductionSource` con un único adaptador de Notion.
+
+```mermaid
+flowchart LR
+  P([Persona en el obrador]) -->|foto, voz o texto| TG[Bot de Telegram]
+  C([Cliente]) -->|teléfono| SEG[Seguimiento público]
+  TG --> API[API de pedidos<br/>funciones serverless]
+  WEB1[Web de pedidos<br/>React] --> API
+  SEG --> API
+  API <--> N[(Notion<br/>pedidos y clientes)]
+  API -->|visión y lenguaje| IA[Claude]
+  API -->|albarán u hoja de cierre| EF[Edge Functions<br/>Supabase]
+  EF -->|extracción| IA
+  EF <--> DB[(Postgres + RLS<br/>trazabilidad)]
+  WEB2[Web de trazabilidad<br/>React + TS] --> DB
+  ADP[Adaptador ProductionSource] -->|lee producción| N
+  ADP --> DB
+  P2([Persona que revisa]) --> WEB2
+```
+
+Principios que se mantienen en las dos: multi-tenant desde el primer día, registros de cumplimiento inmutables, y la IA
+**propone** pero nunca guarda sin confirmación humana.
 
 ## Funcionalidades
 
@@ -63,11 +132,22 @@ extrae, propone y una persona decide.
 
 ## Despliegue
 
-Pendiente.
+- **Pedidos**: funciones serverless y frontend en Vercel; configuración de referencia (rutas, crons, cabeceras de seguridad) en `apps/gestion-pedidos/deploy/vercel.example.json`.
+- **Trazabilidad**: Supabase (migraciones y Edge Functions con `supabase functions deploy`) y la web en Vercel; configuración de ejemplo en `apps/trazabilidad/apps/web/deploy/vercel.example.json`.
+- **URL de la demo**: se añadirá aquí cuando esté publicada No se indica ninguna dirección hasta entonces.
+
+## Integración continua
+
+Dos workflows de GitHub Actions en `.github/workflows/`, cada uno con filtro de rutas para ejecutarse solo cuando cambia su aplicación:
+
+- `ci-gestion-pedidos.yml`: pruebas (Vitest), build (Vite) y `npm audit`.
+- `ci-trazabilidad.yml`: validación de fixtures y de ficheros generados, `vercel.json`, tipos y pruebas de las Edge Functions (Deno), build y pruebas de la web, y tipos y pruebas de `packages/sync`.
+
+Ningún job usa secretos. Se han quitado de la copia pública los pasos que los necesitaban: despliegues a Vercel, subida de *source maps* a Sentry y cualquier acceso a Supabase remoto. Tampoco se ejecutan en CI los tests SQL de RLS (`supabase db reset`), porque requieren los datos del obrador real; se ejecutan en local con la Supabase CLI.
 
 ## Diapositivas
 
-Pendiente.
+Presentación del proyecto (14 diapositivas): [PDF](docs/presentacion/presentacion.pdf) · [HTML](docs/presentacion/presentacion.html) · [fuente Marp](docs/presentacion/presentacion.md).
 
 ## Licencia y datos
 
